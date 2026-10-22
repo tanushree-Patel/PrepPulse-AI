@@ -1,4 +1,4 @@
-# AI-Powered Job Preparation & Interview Platform
+# PrepPulse AI
 
 An intelligent, full-stack web application designed to help job seekers practice, prepare, and land their dream jobs. By analyzing a target job description alongside the candidate's resume (or self-description), the platform generates custom mock interview questions, identifies skill gaps, creates a personalized study roadmap, and compiles tailored resumes.
 
