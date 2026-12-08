@@ -3,6 +3,7 @@ const config = require('../config/config')
 
 const transporter = nodemailer.createTransport({
     service: 'gmail',
+    family: 4,
     auth: {
         type: 'OAuth2',
         user: config.GOOGLE_USER,
