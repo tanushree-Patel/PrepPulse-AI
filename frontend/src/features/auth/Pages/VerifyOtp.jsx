@@ -1,8 +1,7 @@
-import React, { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate, useLocation, Link } from 'react-router';
 import { useAuth } from '../hooks/useAuth';
-import '../auth.form.scss'; // Reuses auth layout forms
-import { useEffect } from 'react';
+import '../auth.form.scss';
 
 const VerifyOtp = () => {
   const { loading, handleVerifyEmail,handleResendOtp } = useAuth();

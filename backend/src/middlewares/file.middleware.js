@@ -1,9 +1,16 @@
 const multer=require('multer')
 
-const upload=multer({
-    storage:multer.memoryStorage(),
-    limit:{
-        fileSize:3*1024*1024 // 3 MB
+const upload = multer({
+    storage: multer.memoryStorage(),
+    limits: {
+        fileSize: 3 * 1024 * 1024 // 3 MB
+    },
+    fileFilter: (req, file, cb) => {
+        if (file.mimetype === 'application/pdf') {
+            cb(null, true)
+        } else {
+            cb(new Error('Only PDF resume files are allowed'), false)
+        }
     }
 })
 

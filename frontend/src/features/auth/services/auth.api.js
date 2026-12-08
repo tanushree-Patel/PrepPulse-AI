@@ -12,8 +12,8 @@ export async function register({ username, email, password }) {
         })
         return response.data
     } catch (err) {
-        console.log(err)
-
+        console.error("Register API error:", err)
+        throw err
     }
 }
 
@@ -24,8 +24,8 @@ export async function login({ email, password }) {
         })
         return response.data
     } catch (err) {
-        console.log(err);
-
+        console.error("Login API error:", err)
+        throw err
     }
 }
 
@@ -33,9 +33,9 @@ export async function logout() {
     try {
         const response = await api.get('/api/auth/logout')
         return response.data
-    } catch {
-        console.log(err);
-
+    } catch (err) {
+        console.error("Logout API error:", err)
+        throw err
     }
 }
 
@@ -44,8 +44,8 @@ export async function getMe() {
         const response = await api.get('/api/auth/get-me')
         return response.data
     } catch (err) {
-        console.log(err);
-
+        console.error("GetMe API error:", err)
+        throw err
     }
 }
 
@@ -56,8 +56,8 @@ export async function verifyEmail({ email, otp }) {
         })
         return response.data
     } catch (err) {
-        console.log(err);
-
+        console.error("VerifyEmail API error:", err)
+        throw err
     }
 }
 
@@ -66,7 +66,7 @@ export async function resendOtp({ email }) {
         const response = await api.post('/api/auth/resend-otp', { email })
         return response.data
     } catch (err) {
-        console.log(err);
-        throw new Error(err.response?.data?.message || "Failed to resend OTP");
+        console.error("ResendOtp API error:", err)
+        throw err
     }
 }

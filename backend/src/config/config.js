@@ -37,7 +37,8 @@ const config = {
     GOOGLE_USER: process.env.GOOGLE_USER,
     GOOGLE_CALLBACK_URL: process.env.GOOGLE_CALLBACK_URL,
     FRONTEND_URL: process.env.FRONTEND_URL || 'http://localhost:5173',
-    PORT:process.env.PORT
+    PORT: process.env.PORT,
+    REDIS_URI: process.env.REDIS_URI || 'redis://localhost:6379'
 }
 
 module.exports = config

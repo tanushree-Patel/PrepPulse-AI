@@ -1,7 +1,6 @@
-import { useContext } from "react";
+import { useContext, useEffect } from "react";
 import { AuthContext } from "../auth.context";
-import { login, register, logout, getMe, verifyEmail ,resendOtp} from '../services/auth.api'
-import { useEffect } from "react";
+import { login, register, logout, getMe, verifyEmail, resendOtp } from '../services/auth.api'
 
 export const useAuth = () => {
     const context = useContext(AuthContext)
@@ -12,8 +11,10 @@ export const useAuth = () => {
         try {
             const data = await login({ email, password })
             setuser(data.user)
+            return data.user
         } catch (err) {
-
+            setuser(null)
+            throw err
         } finally {
             setloading(false)
         }
@@ -24,19 +25,21 @@ export const useAuth = () => {
         try {
             const data = await register({ username, email, password })
             setuser(data.user)
+            return data.user
         } catch (err) {
-
+            setuser(null)
+            throw err
         } finally {
             setloading(false)
         }
     }
+
     const handleLogout = async () => {
         setloading(true)
         try {
             const data = await logout()
             setuser(null)
-        } catch (err) {
-
+            return data
         } finally {
             setloading(false)
         }
@@ -45,24 +48,17 @@ export const useAuth = () => {
     const handleVerifyEmail = async ({ email, otp }) => {
         setloading(true)
         try {
-            const data = await verifyEmail({ email, otp })
-            return data;
-        } catch (err) {
-
+            return await verifyEmail({ email, otp })
         } finally {
             setloading(false)
         }
     }
 
-    const handleResendOtp=async({email})=>{
+    const handleResendOtp = async ({ email }) => {
         setloading(true)
-
-        try{
-            const data=await resendOtp({email})
-            return data;
-        }catch(err){
-
-        }finally{
+        try {
+            return await resendOtp({ email })
+        } finally {
             setloading(false)
         }
     }
@@ -72,16 +68,14 @@ export const useAuth = () => {
             try {
                 const data = await getMe()
                 setuser(data.user)
-            } catch (err) {
+            } catch {
                 setuser(null)
             } finally {
                 setloading(false)
             }
         }
         getAndSetuser()
-    }, [])
+    }, [setloading, setuser])
 
-    return { user, loading, handleRegister, handleLogin, handleLogout, handleVerifyEmail ,handleResendOtp}
-
-
+    return { user, loading, handleRegister, handleLogin, handleLogout, handleVerifyEmail, handleResendOtp }
 }

@@ -40,11 +40,23 @@ const interviewReportSchema = z.object({
 
 })
 
-async function generateInterviewReport({ resume, selfDescription, jobDescription }) {
-    const prompt = `Generate an interview report for a candidate with the following details:
-                Resume:${resume}
-                Self Description:${selfDescription}
-                Job Description:${jobDescription}`
+async function generateInterviewReport({ resume, selfDescription, jobDescription, roadmapDays = 7, questionCount = 5 }) {
+    const targetDays = parseInt(roadmapDays, 10) || 7
+    const targetQuestions = parseInt(questionCount, 10) || 5
+
+    const prompt = `Generate a comprehensive, high-quality interview preparation report for a candidate with the following details:
+Resume: ${resume || "Not provided"}
+Self Description: ${selfDescription || "Not provided"}
+Job Description: ${jobDescription}
+
+Specific Generation Requirements:
+1. Preparation Plan: Generate a structured, realistic day-wise preparation plan for EXACTLY ${targetDays} days (starting from day 1 up to day ${targetDays}).
+   - Each day must have a sequential 'day' number (1 through ${targetDays}), a specific 'focus' topic, and 2-4 actionable 'tasks'.
+   - The curriculum should progressively build foundational skills, core interview concepts, advanced topics, hands-on practice, and mock interviews up to day ${targetDays}.
+2. Technical Questions: Provide EXACTLY ${targetQuestions} high-yield technical interview questions tailored to this role and the candidate's background, with interviewer intention and an in-depth model answer.
+3. Behavioral Questions: Provide EXACTLY ${targetQuestions} situational/behavioral interview questions (STAR method based), with interviewer intention and an exemplary model answer.
+4. Skill Gaps: Identify key missing skills or gaps with their severity ("low", "medium", "high").
+5. ATS Breakdown & Match Score: Objectively evaluate profile alignment (0-100).`
 
     const response = await ai.models.generateContent({
         model: 'gemini-2.5-flash',
@@ -60,22 +72,111 @@ async function generateInterviewReport({ resume, selfDescription, jobDescription
     return result;
 }
 
-async function generatePdfFromHtml(htmlContent) {
-    const browser = await puppeteer.launch()
-    const page = await browser.newPage()
-    await page.setContent(htmlContent, { waitUntil: "networkidle0" })
+const moreQuestionsSchema = z.object({
+    questions: z.array(z.object({
+        question: z.string().describe("The interview question"),
+        intention: z.string().describe("The intention of interviewer behind asking this question"),
+        answer: z.string().describe("How to answer this question with key points and model response")
+    })).describe("List of generated interview questions")
+})
 
-    const pdfBuffer = await page.pdf({
-        format: 'A4',
-        printBackground: true,
-        preferCSSPageSize: true
+async function generateMoreQuestions({ type = 'technical', existingQuestions = [], jobDescription, resume, selfDescription, count = 5 }) {
+    const targetCount = parseInt(count, 10) || 5
+    const existingList = existingQuestions.map(q => q.question).slice(-25).join("\n- ")
+
+    const prompt = `You are a senior technical interviewer. Generate ${targetCount} NEW, UNIQUE, and HIGH-YIELD ${type === 'behavioral' ? 'behavioral (STAR method)' : 'technical/system design'} interview questions for this job and candidate profile.
+
+Job Description:
+${jobDescription}
+
+Candidate Profile:
+Resume: ${resume || "N/A"}
+Self Description: ${selfDescription || "N/A"}
+
+Existing questions already asked (DO NOT REPEAT OR CLOSELY DUPLICATE ANY OF THESE):
+- ${existingList || "None"}
+
+Provide exactly ${targetCount} new, highly relevant, and deep questions along with the interviewer's intention and a comprehensive model answer.`
+
+    const response = await ai.models.generateContent({
+        model: 'gemini-2.5-flash',
+        contents: prompt,
+        config: {
+            responseMimeType: 'application/json',
+            responseSchema: moreQuestionsSchema.toJSONSchema()
+        }
     })
-    await browser.close()
 
-    return pdfBuffer
+    const result = moreQuestionsSchema.parse(JSON.parse(response.text))
+    return result.questions
 }
 
-async function generateResumePdf({ resume, selfDescription, jobDescription }) {
+const extendRoadmapSchema = z.object({
+    additionalDays: z.array(z.object({
+        day: z.number().describe("The continuing day number"),
+        focus: z.string().describe("Main focus topic for this day"),
+        tasks: z.array(z.string()).describe("Actionable preparation tasks for this day")
+    })).describe("The continuation of the preparation plan")
+})
+
+async function extendRoadmapPlan({ currentDaysCount = 0, additionalDays = 7, existingPlan = [], jobDescription, resume, selfDescription }) {
+    const startDay = (parseInt(currentDaysCount, 10) || existingPlan.length) + 1
+    const daysToAdd = parseInt(additionalDays, 10) || 7
+    const endDay = startDay + daysToAdd - 1
+
+    const previousFocusSummary = existingPlan.map(d => `Day ${d.day}: ${d.focus}`).slice(-15).join("\n")
+
+    const prompt = `You are an expert career mentor and technical interviewer.
+The candidate already has a preparation schedule covering up to Day ${startDay - 1}.
+Previous days covered:
+${previousFocusSummary || "Initial preparatory curriculum"}
+
+Job Description:
+${jobDescription}
+
+Candidate Profile:
+${resume || selfDescription || "General Candidate"}
+
+Requirements:
+Extend the preparation plan by EXACTLY ${daysToAdd} days (from Day ${startDay} through Day ${endDay}).
+- Do NOT repeat the exact topics of previous days.
+- Advance into deeper problem-solving, advanced architecture/scenarios, timed mock interviews, behavioral synthesis, and final pre-interview review.
+- Every day must have its sequential 'day' number (from ${startDay} to ${endDay}), a clear 'focus', and 2-4 concrete, actionable 'tasks'.`
+
+    const response = await ai.models.generateContent({
+        model: 'gemini-2.5-flash',
+        contents: prompt,
+        config: {
+            responseMimeType: 'application/json',
+            responseSchema: extendRoadmapSchema.toJSONSchema()
+        }
+    })
+
+    const result = extendRoadmapSchema.parse(JSON.parse(response.text))
+    return result.additionalDays
+}
+
+async function generatePdfFromHtml(htmlContent) {
+    const browser = await puppeteer.launch({
+        headless: 'new',
+        args: ['--no-sandbox', '--disable-setuid-sandbox']
+    })
+    try {
+        const page = await browser.newPage()
+        await page.setContent(htmlContent, { waitUntil: "networkidle0" })
+
+        const pdfBuffer = await page.pdf({
+            format: 'A4',
+            printBackground: true,
+            preferCSSPageSize: true
+        })
+        return pdfBuffer
+    } finally {
+        await browser.close()
+    }
+}
+
+async function generateResumeHtml({ resume, selfDescription, jobDescription }) {
     const resumePdfSchema = z.object({
         html: z.string().describe("The HTML content of the resume which can be converted to PDF using any library like puppeteer")
     })
@@ -100,6 +201,7 @@ Return ONLY a valid JSON object in the following format:
 Requirements:
 
 - The value of "html" must be a complete HTML document that can be directly converted to PDF using Puppeteer.
+- The HTML document MUST be cleanly formatted and indented with newlines between tags (<html>, <head>, <body>, <section>, <ul>, <li>, etc.) rather than a minified single line, so that it is easily readable and editable.
 - The final PDF MUST fit on EXACTLY ONE A4 page.
 - Never generate content that would overflow onto a second page.
 - Dynamic Content Density:
@@ -211,9 +313,23 @@ a:hover {
         }
     })
     const jsonContent = resumePdfSchema.parse(JSON.parse(response.text))
-    const pdfBuffer = await generatePdfFromHtml(jsonContent.html)
-    return pdfBuffer
-
+    return jsonContent.html
 }
 
-module.exports = { generateInterviewReport, generateResumePdf }
+async function compileHtmlToPdf(htmlContent) {
+    return await generatePdfFromHtml(htmlContent)
+}
+
+async function generateResumePdf({ resume, selfDescription, jobDescription }) {
+    const html = await generateResumeHtml({ resume, selfDescription, jobDescription })
+    return await compileHtmlToPdf(html)
+}
+
+module.exports = { 
+    generateInterviewReport, 
+    generateMoreQuestions,
+    extendRoadmapPlan,
+    generateResumePdf, 
+    generateResumeHtml, 
+    compileHtmlToPdf 
+}

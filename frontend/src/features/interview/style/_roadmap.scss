@@ -1,0 +1,108 @@
+@use './variables' as *;
+
+.roadmap-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.roadmap-day {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 0.75rem 0;
+
+    &-header {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+    }
+
+    &-badge {
+        font-size: 0.7rem;
+        font-weight: 700;
+        color: $accent;
+        background-color: rgba($accent, 0.1);
+        border: 1px solid rgba($accent, 0.25);
+        padding: 0.1rem 0.5rem;
+        border-radius: 2rem;
+    }
+
+    &-focus {
+        margin: 0;
+        font-size: 0.95rem;
+        font-weight: 600;
+        color: $text-primary;
+    }
+
+    &-tasks {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 0.35rem;
+
+        li {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.5rem;
+            font-size: 0.845rem;
+            color: var(--text-muted-light);
+            line-height: 1.5;
+        }
+    }
+
+    &-bullet {
+        flex-shrink: 0;
+        width: 5px;
+        height: 5px;
+        border-radius: 50%;
+        background-color: $text-muted;
+        margin-top: 8px;
+    }
+}
+
+.roadmap-actions-footer {
+    margin-top: 2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.extend-roadmap-banner {
+    background: rgba($accent, 0.05);
+    border: 1px dashed rgba($accent, 0.3);
+    border-radius: 0.85rem;
+    padding: 1.25rem 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+
+    .extend-banner-text {
+        display: flex;
+        flex-direction: column;
+        gap: 0.2rem;
+
+        h4 {
+            margin: 0;
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: $text-primary;
+        }
+
+        p {
+            margin: 0;
+            font-size: 0.82rem;
+            color: $text-muted;
+        }
+    }
+
+    .extend-banner-buttons {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+    }
+}

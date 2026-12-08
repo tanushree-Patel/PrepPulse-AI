@@ -1,17 +1,25 @@
-import React, { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import '../style/home.scss'
 import { useInterview } from '../hooks/useInterview'
 import { useNavigate } from 'react-router'
 
 const Home = () => {
 
-  const { loading, generateReport, reports } = useInterview()
+  const { loading, generateReport, reports, getReports } = useInterview()
   const [title, settitle] = useState("")
   const [jobDescription, setjobDescription] = useState("")
   const [selfDescription, setselfDescription] = useState("")
+  const [roadmapDays, setRoadmapDays] = useState(7)
+  const [questionCount, setQuestionCount] = useState(5)
+  const [customDays, setCustomDays] = useState("")
+  const [showCustomOptions, setShowCustomOptions] = useState(false)
   const resumeInputRef = useRef()
 
   const navigate = useNavigate()
+
+  useEffect(() => {
+    getReports()
+  }, [])
 
   const handleGenerateReport = async () => {
     if (!title.trim()) {
@@ -27,7 +35,15 @@ const Home = () => {
       alert("Please upload a resume or provide a self-description.")
       return
     }
-    const data = await generateReport({ jobDescription, selfDescription, resumeFile, title })
+    const finalDays = customDays && !isNaN(customDays) ? parseInt(customDays, 10) : roadmapDays
+    const data = await generateReport({ 
+      jobDescription, 
+      selfDescription, 
+      resumeFile, 
+      title,
+      roadmapDays: finalDays || 7,
+      questionCount: questionCount || 5
+    })
     navigate(`/interview/${data._id}`)
   }
 
@@ -44,7 +60,7 @@ const Home = () => {
     <div className='home-page'>
       <header className='page-header'>
         <h1>Create Your Custom <span className='highlight'>Interview Plan</span></h1>
-        <p>Let our AI analyze the job requirements and your unique profile to build a winniny strategy.</p>
+        <p>Let our AI analyze the job requirements and your unique profile to build a winning strategy.</p>
       </header>
 
       <div className='interview-card'>
@@ -75,14 +91,15 @@ const Home = () => {
             </div>
 
             <textarea className='panel-textarea'
+              value={jobDescription}
               onChange={(e) => {
                 setjobDescription(e.target.value)
               }}
-              placeholder={`Paste the full job description here... \ne.g 'Senior Frontend Engineer at Google requires proficinecy in React, TypeScript and large-scale system design...'`}
+              placeholder={`Paste the full job description here... \ne.g 'Senior Frontend Engineer at Google requires proficiency in React, TypeScript and large-scale system design...'`}
               maxLength={5000}
 
             />
-            <div className="char-counter">0 / 5000 chars</div>
+            <div className="char-counter">{jobDescription.length} / 5000 chars</div>
           </div>
 
           <div className="panel-divider" />
@@ -138,6 +155,112 @@ const Home = () => {
           </div>
         </div>
 
+        {/* Optional Customization Section */}
+        <div className="custom-options-section">
+          <button
+            type="button"
+            className="custom-options-toggle"
+            onClick={() => setShowCustomOptions(prev => !prev)}
+            aria-expanded={showCustomOptions}
+          >
+            <div className="custom-toggle-left">
+              <span className="toggle-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+              </span>
+              <span className="toggle-label">Customize Plan Depth &amp; Duration</span>
+              <span className="toggle-badge-optional">Optional</span>
+            </div>
+            <div className="custom-toggle-right">
+              <span className="current-config-summary">
+                {customDays ? `${customDays} Days` : `${roadmapDays} Days`} &bull; {questionCount} Qs
+              </span>
+              <span className={`toggle-chevron ${showCustomOptions ? 'open' : ''}`}>
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+              </span>
+            </div>
+          </button>
+
+          {showCustomOptions && (
+            <div className="custom-options-drawer">
+              {/* Duration picker */}
+              <div className="custom-option-block">
+                <div className="custom-option-header">
+                  <span className="custom-option-title">Roadmap Preparation Timeline</span>
+                  <span className="custom-option-subtitle">How many days do you have before the interview?</span>
+                </div>
+                <div className="chips-grid">
+                  {[
+                    { days: 7, label: '7 Days', tag: 'Crash Course' },
+                    { days: 14, label: '14 Days', tag: 'Balanced' },
+                    { days: 30, label: '30 Days', tag: 'In-Depth' },
+                    { days: 60, label: '60 Days', tag: 'Mastery' },
+                  ].map(opt => {
+                    const isSelected = !customDays && roadmapDays === opt.days
+                    return (
+                      <button
+                        type="button"
+                        key={opt.days}
+                        className={`chip-btn ${isSelected ? 'chip-btn-active' : ''}`}
+                        onClick={() => {
+                          setRoadmapDays(opt.days)
+                          setCustomDays('')
+                        }}
+                      >
+                        <span className="chip-btn-text">{opt.label}</span>
+                        <span className="chip-btn-tag">{opt.tag}</span>
+                      </button>
+                    )
+                  })}
+                  <div className={`chip-custom-input ${customDays ? 'active' : ''}`}>
+                    <input
+                      type="number"
+                      min="1"
+                      max="90"
+                      placeholder="Custom days (1-90)"
+                      value={customDays}
+                      onChange={(e) => {
+                        const val = e.target.value
+                        setCustomDays(val)
+                        if (val && !isNaN(val)) {
+                          setRoadmapDays(parseInt(val, 10))
+                        }
+                      }}
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Question Count picker */}
+              <div className="custom-option-block">
+                <div className="custom-option-header">
+                  <span className="custom-option-title">Questions per Category</span>
+                  <span className="custom-option-subtitle">Number of technical &amp; behavioral questions to generate</span>
+                </div>
+                <div className="chips-grid">
+                  {[
+                    { count: 5, label: '5 Questions', tag: 'Quick Prep (Default)' },
+                    { count: 10, label: '10 Questions', tag: 'Comprehensive' },
+                    { count: 15, label: '15 Questions', tag: 'Extensive Drill' },
+                  ].map(opt => {
+                    const isSelected = questionCount === opt.count
+                    return (
+                      <button
+                        type="button"
+                        key={opt.count}
+                        className={`chip-btn ${isSelected ? 'chip-btn-active' : ''}`}
+                        onClick={() => setQuestionCount(opt.count)}
+                      >
+                        <span className="chip-btn-text">{opt.label}</span>
+                        <span className="chip-btn-tag">{opt.tag}</span>
+                      </button>
+                    )
+                  })}
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+
         {/*Card Footer */}
         <div className="interview-card-footer">
           <span className="footer-info">
@@ -158,17 +281,20 @@ const Home = () => {
         <section className="recent-reports">
           <h2>My Recent Interview Plan</h2>
           <ul className="reports-list">
-            {reports.map(report => (
-              <li key={report._id} className="report-item"
-                onClick={() => navigate(`/interview/${report._id}`)}
-              >
-                <h3>{report.title || 'Untitled Position'}</h3>
-                <p className="report-meta">Generated on {new Date(report.createdAt).toLocaleDateString()}</p>
-                <p className={`match-score ${report.matchScore >= 80 ? 'score-high' : report.matchScore >= 60 ? 'score-mid' : 'score-low'}`}>
-                  Match Score: {report.matchScore}%
-                </p>
-              </li>
-            ))}
+            {reports.map(report => {
+              const displayScore = report.atsBreakdown?.overallScore ?? report.matchScore
+              return (
+                <li key={report._id} className="report-item"
+                  onClick={() => navigate(`/interview/${report._id}`)}
+                >
+                  <h3>{report.title || 'Untitled Position'}</h3>
+                  <p className="report-meta">Generated on {new Date(report.createdAt).toLocaleDateString()}</p>
+                  <p className={`match-score ${displayScore >= 80 ? 'score-high' : displayScore >= 60 ? 'score-mid' : 'score-low'}`}>
+                    Match Score: {displayScore}%
+                  </p>
+                </li>
+              )
+            })}
           </ul>
         </section>
       )}

@@ -6,10 +6,11 @@ import { AuthProvider } from './features/auth/auth.context'
 import { InterviewProvider } from './features/interview/interview.context'
 
 createRoot(document.getElementById('root')).render(
-
+  <StrictMode>
     <InterviewProvider>
-    <AuthProvider>
-    <App/>
-    </AuthProvider>
+      <AuthProvider>
+        <App />
+      </AuthProvider>
     </InterviewProvider>
+  </StrictMode>
 )

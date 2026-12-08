@@ -1,13 +1,11 @@
-import { useContext, useEffect } from "react";
-import { getAllInterviewReports, generateInterviewreport, getInterviewReportById, generateResumePdf } from "../services/interview.api";
-import { InterviewContext } from "../interview.context";
+import { useContext } from "react";
 import { useParams } from "react-router";
-
+import { getAllInterviewReports, generateInterviewreport, getInterviewReportById, generateResumePdf, addMoreQuestionsApi, extendRoadmapApi } from "../services/interview.api";
+import { InterviewContext } from "../interview.context";
 
 export const useInterview = () => {
     const context = useContext(InterviewContext)
     const { interviewId } = useParams()
-
     const { loading, setloading, report, setreport, reports, setreports } = context
 
     const getReports = async () => {
@@ -26,11 +24,11 @@ export const useInterview = () => {
         return response.interviewReports
     }
 
-    const generateReport = async ({ jobDescription, selfDescription, resumeFile, title }) => {
+    const generateReport = async ({ jobDescription, selfDescription, resumeFile, title, roadmapDays, questionCount }) => {
         setloading(true)
         let response = null
         try {
-            response = await generateInterviewreport({ jobDescription, selfDescription, resumeFile, title })
+            response = await generateInterviewreport({ jobDescription, selfDescription, resumeFile, title, roadmapDays, questionCount })
             setreport(response.interviewReport)
         }
         catch (err) {
@@ -40,6 +38,36 @@ export const useInterview = () => {
             setloading(false)
         }
         return response.interviewReport
+    }
+
+    const addMoreQuestions = async ({ type = 'technical', count = 5 }) => {
+        const targetId = interviewId || report?._id
+        if (!targetId) return null
+        try {
+            const response = await addMoreQuestionsApi({ interviewReportId: targetId, type, count })
+            if (response.interviewReport) {
+                setreport(response.interviewReport)
+            }
+            return response
+        } catch (err) {
+            console.error("Failed to add more questions:", err)
+            throw err
+        }
+    }
+
+    const extendRoadmap = async ({ additionalDays = 7 }) => {
+        const targetId = interviewId || report?._id
+        if (!targetId) return null
+        try {
+            const response = await extendRoadmapApi({ interviewReportId: targetId, additionalDays })
+            if (response.interviewReport) {
+                setreport(response.interviewReport)
+            }
+            return response
+        } catch (err) {
+            console.error("Failed to extend roadmap:", err)
+            throw err
+        }
     }
 
     const getReportById = async (interviewId) => {
@@ -58,9 +86,8 @@ export const useInterview = () => {
 
     const getResumePdf = async (interviewReportId) => {
         setloading(true)
-        let response = null
         try {
-            response = await generateResumePdf({ interviewReportId })
+            const response = await generateResumePdf({ interviewReportId })
             const url = window.URL.createObjectURL(new Blob([response], { type: 'application/pdf' }))
             const link = document.createElement('a')
             link.href = url
@@ -68,7 +95,7 @@ export const useInterview = () => {
             document.body.appendChild(link)
             link.click()
         } catch (err) {
-            console.log(err)
+            console.error("Error generating resume PDF:", err)
         } finally {
             setloading(false)
         }
@@ -76,25 +103,16 @@ export const useInterview = () => {
 
     const viewResumePdf = async (interviewReportId) => {
         setloading(true)
-        let response = null
         try {
-            response = await generateResumePdf({ interviewReportId })
+            const response = await generateResumePdf({ interviewReportId })
             const url = window.URL.createObjectURL(new Blob([response], { type: 'application/pdf' }))
             window.open(url, '_blank')
         } catch (err) {
-            console.log(err)
+            console.error("Error viewing resume PDF:", err)
         } finally {
             setloading(false)
         }
     }
 
-    useEffect(() => {
-        if (interviewId) {
-            getReportById(interviewId)
-        } else {
-            getReports()
-        }
-    }, [])
-    return { loading, report, reports, getReports, generateReport, getReportById, getResumePdf, viewResumePdf }
-
+    return { loading, report, reports, getReports, generateReport, getReportById, getResumePdf, viewResumePdf, addMoreQuestions, extendRoadmap }
 }

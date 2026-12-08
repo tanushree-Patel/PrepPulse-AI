@@ -1,11 +1,12 @@
 require('dotenv').config();
 const config = require('./src/config/config');
 const connectToDB = require('./src/config/database');
-
+const { connectToRedis } = require('./src/config/redis');
 
 async function startServer() {
     try {
-        await connectToDB()
+        await connectToDB();
+        await connectToRedis();
 
         const app = require('./src/app');
         const port = config.PORT || 3000

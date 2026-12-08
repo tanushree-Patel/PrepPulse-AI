@@ -9,7 +9,7 @@ const { generateOTP, getOtpHtml } = require('../utils/utils')
 const otpModel = require('../models/otp.model')
 const config = require('../config/config')
 const googleAuthService = require('../services/googleAuth.service')
-const { HttpResponse } = require("@google/genai")
+const { redisClient } = require('../config/redis')
 
 /**
  * @name registerUserController
@@ -166,15 +166,25 @@ async function loginUserController(req, res) {
  * @access Public
  */
 async function logoutUserController(req, res) {
-    const token = req.cookies.token
+    const token = (req.headers.authorization && req.headers.authorization.split(" ")[1]) || req.cookies.token
 
     if (token) {
+        // Fast in-memory blacklisting in Redis (24-hour expiration)
+        if (redisClient.isOpen) {
+            try {
+                await redisClient.set(`blacklist:${token}`, "true", { EX: 24 * 3600 })
+            } catch (redisErr) {
+                console.error("[Redis] Failed to blacklist token:", redisErr.message)
+            }
+        }
+
+        // Secondary persistence in MongoDB
         try {
             await blacklistTokenModel.create({
                 token
             })
         } catch (e) {
-            console.error("Failed to blacklist token:", e)
+            console.error("Failed to blacklist token in DB:", e.message)
         }
 
         res.clearCookie('token')

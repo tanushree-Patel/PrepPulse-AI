@@ -8,13 +8,19 @@ const api = axios.create({
 /**
  * @description Service to generate interview report based on user self description,resume,job and job description
  */
-export const generateInterviewreport = async ({ jobDescription, selfDescription, resumeFile, title }) => {
+export const generateInterviewreport = async ({ jobDescription, selfDescription, resumeFile, title, roadmapDays, questionCount }) => {
     const formData = new FormData()
     formData.append('title', title)
     formData.append('jobDescription', jobDescription)
     formData.append('selfDescription', selfDescription)
     if (resumeFile) {
         formData.append('resume', resumeFile)
+    }
+    if (roadmapDays) {
+        formData.append('roadmapDays', roadmapDays)
+    }
+    if (questionCount) {
+        formData.append('questionCount', questionCount)
     }
 
     const response = await api.post('/api/interview', formData, {
@@ -23,7 +29,6 @@ export const generateInterviewreport = async ({ jobDescription, selfDescription,
         }
     })
     return response.data
-
 }
 
 /**
@@ -54,5 +59,47 @@ export const generateResumePdf = async ({ interviewReportId }) => {
         responseType: 'blob'
     })
 
+    return response.data
+}
+
+/**
+ * @description Fetch or generate HTML for live resume preview & editing
+ */
+export const getResumeHtmlApi = async (interviewReportId) => {
+    const response = await api.get(`/api/interview/resume/html/${interviewReportId}`)
+    return response.data
+}
+
+/**
+ * @description Save user edits to the resume HTML
+ */
+export const saveResumeHtmlApi = async (interviewReportId, html) => {
+    const response = await api.put(`/api/interview/resume/html/${interviewReportId}`, { html })
+    return response.data
+}
+
+/**
+ * @description Compile custom/edited HTML to PDF via Puppeteer
+ */
+export const compileCustomPdfApi = async (html) => {
+    const response = await api.post('/api/interview/resume/compile-pdf', { html }, {
+        responseType: 'blob'
+    })
+    return response.data
+}
+
+/**
+ * @description Add more technical or behavioral questions to an existing report
+ */
+export const addMoreQuestionsApi = async ({ interviewReportId, type = 'technical', count = 5 }) => {
+    const response = await api.post(`/api/interview/report/${interviewReportId}/add-questions`, { type, count })
+    return response.data
+}
+
+/**
+ * @description Extend preparation roadmap by additional days
+ */
+export const extendRoadmapApi = async ({ interviewReportId, additionalDays = 7 }) => {
+    const response = await api.post(`/api/interview/report/${interviewReportId}/extend-roadmap`, { additionalDays })
     return response.data
 }

@@ -208,4 +208,31 @@ body.light {
             color: $accent;
         }
     }
+
+    .extend-roadmap-banner {
+        background-color: #f7f9fa;
+        border-color: #d8dde2;
+
+        .extend-banner-text {
+            h4 {
+                color: #1c1e21;
+            }
+            p {
+                color: #606770;
+            }
+        }
+    }
+
+    .action-pill-btn {
+        &.action-pill-alt {
+            border-color: #d8dde2;
+            color: #1c1e21;
+
+            &:hover:not(:disabled) {
+                background-color: #eef1f4;
+                border-color: $accent;
+                color: $accent;
+            }
+        }
+    }
 }

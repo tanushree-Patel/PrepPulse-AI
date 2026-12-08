@@ -60,4 +60,18 @@ authRouter.get('/refresh-token', authController.refreshTokenController)
  */
 authRouter.get('/logout-all', authController.logoutAllUserController)
 
+/**
+ * @route GET /api/auth/google
+ * @description Redirect user to Google OAuth consent screen
+ * @access Public
+ */
+authRouter.get('/google', authController.googleRedirectController)
+
+/**
+ * @route GET /api/auth/google/callback
+ * @description Google OAuth callback handling
+ * @access Public
+ */
+authRouter.get('/google/callback', authController.googleCallbackController)
+
 module.exports = authRouter
