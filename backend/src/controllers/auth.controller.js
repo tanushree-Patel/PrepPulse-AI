@@ -43,9 +43,6 @@ async function registerUserController(req, res) {
         })
 
         const otp = generateOTP()
-        console.log("=========================================")
-        console.log(`🔑 REGISTRATION OTP FOR ${email}: ${otp}`)
-        console.log("=========================================")
         const html = getOtpHtml(otp)
         const otpHash = await bcrypt.hash(otp, 10)
 
@@ -429,8 +426,6 @@ async function resendOtpController(req, res) {
         await otpModel.deleteMany({ email })
 
         const otp = generateOTP()
-
-        console.log(`RESEND OTP FOR ${email}: ${otp}`)
         const html = getOtpHtml(otp)
         const otpHash = await bcrypt.hash(otp, 10)
 
