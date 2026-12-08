@@ -1,40 +1,55 @@
-const nodemailer = require('nodemailer')
-const config = require('../config/config')
+const { google } = require('googleapis');
+const config = require('../config/config');
 
-const transporter = nodemailer.createTransport({
-    service: 'gmail',
-    family: 4,
-    auth: {
-        type: 'OAuth2',
-        user: config.GOOGLE_USER,
-        clientId: config.GOOGLE_CLIENT_ID,
-        clientSecret: config.GOOGLE_CLIENT_SECRET,
-        refreshToken: config.GOOGLE_REFRESH_TOKEN,
-    }
-})
+const oauth2Client = new google.auth.OAuth2(
+    config.GOOGLE_CLIENT_ID,
+    config.GOOGLE_CLIENT_SECRET
+);
 
-// Verify the connection configuration
-transporter.verify((error, success) => {
-    if (error) {
-        console.error('Error connecting to email server:', error);
-    } else {
-        console.log('Email server is ready to send messages');
-    }
+oauth2Client.setCredentials({
+    refresh_token: config.GOOGLE_REFRESH_TOKEN,
 });
+
+const gmail = google.gmail({ version: 'v1', auth: oauth2Client });
 
 // Function to send email
 const sendEmail = async (to, subject, text, html) => {
     try {
-        const info = await transporter.sendMail({
-            from: `"Interview AI Platform" <${config.GOOGLE_USER}>`, // sender address
-            to, // list of receivers
-            subject, // Subject line
-            text, // plain text body
-            html, // html body
+        const boundary = `boundary_${Date.now()}_${Math.random().toString(36).slice(2)}`;
+        const encodedSubject = `=?UTF-8?B?${Buffer.from(subject || '', 'utf8').toString('base64')}?=`;
+
+        const rawEmail = [
+            `From: "Interview AI Platform" <${config.GOOGLE_USER}>`,
+            `To: ${to}`,
+            `Subject: ${encodedSubject}`,
+            'MIME-Version: 1.0',
+            `Content-Type: multipart/alternative; boundary="${boundary}"`,
+            '',
+            `--${boundary}`,
+            'Content-Type: text/plain; charset="UTF-8"',
+            'Content-Transfer-Encoding: base64',
+            '',
+            Buffer.from(text || '', 'utf8').toString('base64'),
+            '',
+            `--${boundary}`,
+            'Content-Type: text/html; charset="UTF-8"',
+            'Content-Transfer-Encoding: base64',
+            '',
+            Buffer.from(html || '', 'utf8').toString('base64'),
+            '',
+            `--${boundary}--`,
+        ].join('\r\n');
+
+        const encodedMessage = Buffer.from(rawEmail, 'utf8').toString('base64url');
+
+        const res = await gmail.users.messages.send({
+            userId: 'me',
+            requestBody: {
+                raw: encodedMessage,
+            },
         });
 
-        console.log('Message sent: %s', info.messageId);
-        console.log('Preview URL: %s', nodemailer.getTestMessageUrl(info));
+        console.log('Message sent: %s', res.data.id);
     } catch (error) {
         console.error('Error sending email:', error);
     }
