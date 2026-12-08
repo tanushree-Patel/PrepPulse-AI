@@ -6,9 +6,10 @@ const app=express()
 
 app.use(express.json())
 app.use(cookieParser())
+const config = require('./config/config')
 app.use(cors({
-    origin:'http://localhost:5173',
-    credentials:true
+    origin: config.FRONTEND_URL,
+    credentials: true
 }))
 
 /*require all routes here */
