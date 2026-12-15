@@ -1,110 +1,119 @@
 # PrepPulse AI
 
-An intelligent, full-stack web application designed to help job seekers practice, prepare, and land their dream jobs. By analyzing a target job description alongside the candidate's resume (or self-description), the platform generates custom mock interview questions, identifies skill gaps, creates a personalized study roadmap, and compiles tailored resumes.
+An AI job-preparation platform. Upload a resume and paste a job description, and it returns an ATS score, skill gaps, mock interview questions and a day-wise prep roadmap, plus a tailored one-page resume you can edit and download as a PDF.
 
----
+**Live:** https://prep-pulse-ai-eta.vercel.app
 
-## ✨ Key Features
+## Features
 
-- **🔐 Easy Authentication**: Secure sign-up, email OTP verification, Google OAuth, and secure session management.
-- **🧠 Custom Mock Interviews**: Automatically generates relevant **Technical** and **Behavioral** questions, including the interviewer's intention and model answers using Google's Gemini AI.
-- **📈 Skill Gap Assessment**: Highlights missing requirements and rates their severity (`low`, `medium`, `high`) to help focus study time.
-- **📅 Day-Wise Prep Roadmap**: Provides a customized, structured study plan to bridge gaps.
-- **📄 One-Page Resume PDF**: Instantly creates and downloads an ATS-friendly, single-page resume custom-tailored to the target job requirements.
+- Signup with email OTP verification, plus Google sign-in. Sessions use JWTs in HTTP-only cookies.
+- **Interview report:** ATS match score with a breakdown, matched and missing keywords, technical and behavioural questions with the interviewer's intent and model answers, and a day-wise roadmap.
+- **Generate 5 More** adds questions to any tab, and the roadmap can be extended.
+- **Tailored resume:** Gemini rewrites your resume against the job description, you edit it in a live A4 preview, and Puppeteer compiles that exact layout to PDF.
+- **Caching:** identical inputs return the same report instead of a new AI answer, and repeat requests are much faster.
 
----
+## How the caching works
 
-## 🛠️ Tech Stack
+Gemini does not return identical output for identical input, so the same resume and job description could score differently on every run. To fix that, the report route hashes the inputs with SHA-256 (resume, job description, self description, days, question count) and uses that as a Redis key:
 
-- **Frontend**: React, React Router, Sass, Vite (Fast & responsive user interface)
-- **Backend**: Node.js, Express (Robust and secure REST API)
-- **Database**: MongoDB & Mongoose (Flexible storage for profiles and report histories)
-- **AI & Automation**: Google Gemini AI (`gemini-2.5-flash`) & Puppeteer (For high-fidelity PDF compilation)
+`cache:report:<sha256>`, TTL 7 days.
 
----
+On a hit the stored report is returned and no AI call is made. On a miss the report is generated and stored. Measured on the deployed app, four identical repeats averaged 2.9 s against 10.5 s for a fresh generation, about 73% faster.
 
-## 📁 Simple Folder Guide
+The tailored resume HTML is stored on the report document in MongoDB instead of Redis, because it is a per-report artefact the user can edit and it should survive a cache eviction.
 
-- `backend/` - Node.js Express API code (routes, database configuration, mailer, and AI integration services).
-- `frontend/` - React application (pages for login/register, dashboard, interactive interview preparation, and styles).
+## Tech stack
 
----
+- **Frontend:** React, React Router, Vite, Sass
+- **Backend:** Node.js, Express
+- **Database:** MongoDB with Mongoose (Atlas in production)
+- **Cache and rate limiting:** Redis (Upstash in production)
+- **AI:** Google Gemini (`gemini-2.5-flash`)
+- **PDF:** Puppeteer, rendering the same HTML shown in the preview
 
-## ⚙️ How to Setup & Run
+## Repo layout
 
-### 1. Setup the Backend
-1. Go to the `backend` folder:
-   ```bash
-   cd backend
-   ```
-2. Install the packages:
-   ```bash
-   npm install
-   ```
-3. Create a file named `.env` and fill in the required keys:
-   ```env
-   PORT=3000
-   MONGO_URI=your_mongodb_connection_uri
-   JWT_SECRET=your_jwt_secret
+- `backend/` Express API: routes, controllers, models, AI service, Redis client
+- `frontend/` React app: pages, components, API client
 
-   # AI Integration
-   GOOGLE_GENAI_API_KEY=your_gemini_api_key
+## Run locally
 
-   # Email OTP Setup
-   GOOGLE_USER=your_email@gmail.com
-   GOOGLE_CLIENT_ID=your_google_client_id
-   GOOGLE_CLIENT_SECRET=your_google_client_secret
-   GOOGLE_REFRESH_TOKEN=your_oauth_refresh_token
+**Backend**
 
-   # Redirect Links
-   GOOGLE_CALLBACK_URL=http://localhost:3000/api/auth/google/callback
-   FRONTEND_URL=http://localhost:5173
-   ```
-4. Start the server:
-   ```bash
-   npm run dev
-   ```
+```bash
+cd backend
+npm install
+```
 
-### 2. Setup the Frontend
-1. Go to the `frontend` folder:
-   ```bash
-   cd ../frontend
-   ```
-2. Install the packages:
-   ```bash
-   npm install
-   ```
-3. Start the application:
-   ```bash
-   npm run dev
-   ```
-4. Open **`http://localhost:5173`** in your browser.
+Create `backend/.env`:
 
----
+```env
+PORT=3000
+MONGO_URI=your_mongodb_uri
+JWT_SECRET=your_jwt_secret
+REDIS_URI=your_redis_uri
 
-## 🔌 API Endpoints Cheat Sheet
+GOOGLE_GENAI_API_KEY=your_gemini_api_key
 
-### Auth Routes (`/api/auth`)
-- `POST /register` — Register a new account
-- `POST /login` — Sign in to an existing account
-- `POST /verify-email` — Verify email using the OTP code
-- `POST /resend-otp` — Request a new OTP code
-- `GET /logout` — Clear session cookies
-- `GET /google` — Authenticate using Google OAuth
+GOOGLE_USER=your_email@gmail.com
+GOOGLE_CLIENT_ID=your_client_id
+GOOGLE_CLIENT_SECRET=your_client_secret
+GOOGLE_REFRESH_TOKEN=your_refresh_token
 
-### Interview Routes (`/api/interview`)
-- `POST /` — Create a new custom interview report (upload resume & enter job description)
-- `GET /` — List past interview reports
-- `GET /report/:interviewId` — View a specific generated interview prep plan
-- `POST /resume/pdf/:interviewReportId` — Generate and download the customized single-page resume PDF
+GOOGLE_CALLBACK_URL=http://localhost:3000/api/auth/google/callback
+FRONTEND_URL=http://localhost:5173
+```
 
----
+```bash
+npm run dev
+```
 
-## 💡 A Friendly Note to Job Seekers
+**Frontend**
 
-> **Believe in yourself!** 🌟  
-> Job hunting and preparation can feel overwhelming, but consistency is key. By breaking down target descriptions, practicing mock questions, and staying organized with your day-wise roadmap, you are already steps ahead of the competition. 
-> 
-> Use this platform as your digital sparring partner. Make mistakes here so you can shine when it counts! 
-> 
-> *Best of luck on your career journey. You've got this!* 💪🚀
+```bash
+cd frontend
+npm install
+```
+
+Create `frontend/.env`:
+
+```env
+VITE_API_URL=http://localhost:3000
+```
+
+```bash
+npm run dev
+```
+
+Open http://localhost:5173.
+
+## Deployment
+
+- Frontend on Vercel, with `VITE_API_URL` pointing at the backend.
+- Backend on Render, as a free web service. The build installs Puppeteer's Chrome so PDF generation works.
+- MongoDB Atlas for the database, Upstash for Redis.
+- Auto deploy on push has not been reliable on this repo, so deploys go through Manual Deploy, Deploy latest commit.
+
+## API
+
+**Auth** (`/api/auth`)
+
+- `POST /register`, `POST /login`, `POST /verify-email`, `POST /resend-otp`
+- `GET /logout`, `GET /get-me`, `GET /google`
+
+**Interview** (`/api/interview`)
+
+- `POST /` creates a report (resume upload or self description, plus job description)
+- `GET /` lists past reports
+- `GET /report/:interviewId` returns one report
+- `GET /resume/html/:interviewReportId` returns the tailored resume HTML
+- `PUT /resume/html/:interviewReportId` saves your edits
+- `POST /resume/pdf/:interviewReportId` compiles the PDF
+- `POST /add-questions` and `POST /extend-roadmap` add more content
+
+## Known limits
+
+- The Render free instance sleeps when idle, so the first request after a pause takes about 50 seconds.
+- OTP emails often land in spam.
+- The Google OAuth app is still in Testing mode, so Google sign-in works only for added test users, and the Gmail refresh token expires every 7 days.
+- Generate 5 More can fail with a Gemini 503 when the model is busy. There is no retry yet.
