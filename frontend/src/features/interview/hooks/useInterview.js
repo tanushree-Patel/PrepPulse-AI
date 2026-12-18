@@ -1,6 +1,6 @@
 import { useContext } from "react";
 import { useParams } from "react-router";
-import { getAllInterviewReports, generateInterviewreport, getInterviewReportById, generateResumePdf, addMoreQuestionsApi, extendRoadmapApi } from "../services/interview.api";
+import { getAllInterviewReports, generateInterviewreport, getInterviewReportById, generateResumePdf, addMoreQuestionsApi, extendRoadmapApi, deleteInterviewReportApi } from "../services/interview.api";
 import { InterviewContext } from "../interview.context";
 
 export const useInterview = () => {
@@ -114,5 +114,16 @@ export const useInterview = () => {
         }
     }
 
-    return { loading, report, reports, getReports, generateReport, getReportById, getResumePdf, viewResumePdf, addMoreQuestions, extendRoadmap }
+    const deleteReport = async (interviewReportId) => {
+        try {
+            const response = await deleteInterviewReportApi(interviewReportId)
+            setreports((prev) => prev.filter((item) => item._id !== interviewReportId))
+            return response
+        } catch (err) {
+            console.error("Failed to delete interview report:", err)
+            throw err
+        }
+    }
+
+    return { loading, report, reports, getReports, generateReport, getReportById, getResumePdf, viewResumePdf, addMoreQuestions, extendRoadmap, deleteReport }
 }

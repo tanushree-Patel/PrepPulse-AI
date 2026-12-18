@@ -5,7 +5,7 @@ import { useNavigate } from 'react-router'
 
 const Home = () => {
 
-  const { loading, generateReport, reports, getReports } = useInterview()
+  const { loading, generateReport, reports, getReports, deleteReport } = useInterview()
   const [title, settitle] = useState("")
   const [jobDescription, setjobDescription] = useState("")
   const [selfDescription, setselfDescription] = useState("")
@@ -13,6 +13,8 @@ const Home = () => {
   const [questionCount, setQuestionCount] = useState(5)
   const [customDays, setCustomDays] = useState("")
   const [showCustomOptions, setShowCustomOptions] = useState(false)
+  const [pendingDelete, setPendingDelete] = useState(null)
+  const [isDeleting, setIsDeleting] = useState(false)
   const resumeInputRef = useRef()
 
   const navigate = useNavigate()
@@ -20,6 +22,29 @@ const Home = () => {
   useEffect(() => {
     getReports()
   }, [])
+
+  const handleDeleteClick = (e, report) => {
+    e.stopPropagation()
+    setPendingDelete(report)
+  }
+
+  const handleConfirmDelete = async () => {
+    if (!pendingDelete || isDeleting) return
+    setIsDeleting(true)
+    try {
+      await deleteReport(pendingDelete._id)
+      setPendingDelete(null)
+    } catch (err) {
+      console.error('Failed to delete report:', err)
+    } finally {
+      setIsDeleting(false)
+    }
+  }
+
+  const handleCancelDelete = () => {
+    if (isDeleting) return
+    setPendingDelete(null)
+  }
 
   const handleGenerateReport = async () => {
     if (!title.trim()) {
@@ -289,9 +314,19 @@ const Home = () => {
                 >
                   <h3>{report.title || 'Untitled Position'}</h3>
                   <p className="report-meta">Generated on {new Date(report.createdAt).toLocaleDateString()}</p>
-                  <p className={`match-score ${displayScore >= 80 ? 'score-high' : displayScore >= 60 ? 'score-mid' : 'score-low'}`}>
-                    Match Score: {displayScore}%
-                  </p>
+                  <div className="report-item-footer">
+                    <p className={`match-score ${displayScore >= 80 ? 'score-high' : displayScore >= 60 ? 'score-mid' : 'score-low'}`}>
+                      Match Score: {displayScore}%
+                    </p>
+                    <button
+                      type="button"
+                      className="delete-report-btn"
+                      onClick={(e) => handleDeleteClick(e, report)}
+                      aria-label={`Delete ${report.title || 'Untitled Position'}`}
+                    >
+                      Delete
+                    </button>
+                  </div>
                 </li>
               )
             })}
@@ -299,6 +334,39 @@ const Home = () => {
         </section>
       )}
 
+
+      {pendingDelete && (
+        <div
+          className="delete-modal-overlay"
+          onClick={handleCancelDelete}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="delete-modal-title"
+        >
+          <div className="delete-modal-card" onClick={(e) => e.stopPropagation()}>
+            <h3 id="delete-modal-title">Delete &ldquo;{pendingDelete.title || 'Untitled Position'}&rdquo;?</h3>
+            <p>This action cannot be undone.</p>
+            <div className="delete-modal-actions">
+              <button
+                type="button"
+                className="cancel-modal-btn"
+                onClick={handleCancelDelete}
+                disabled={isDeleting}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                className="confirm-delete-btn"
+                onClick={handleConfirmDelete}
+                disabled={isDeleting}
+              >
+                {isDeleting ? 'Deleting...' : 'Delete'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       <footer className="page-footer">
 

@@ -103,3 +103,11 @@ export const extendRoadmapApi = async ({ interviewReportId, additionalDays = 7 }
     const response = await api.post(`/api/interview/report/${interviewReportId}/extend-roadmap`, { additionalDays })
     return response.data
 }
+
+/**
+ * @description Delete an interview report by interviewReportId
+ */
+export const deleteInterviewReportApi = async (interviewReportId) => {
+    const response = await api.delete(`/api/interview/report/${interviewReportId}`)
+    return response.data
+}

@@ -22,6 +22,13 @@ interviewRouter.post('/',authMiddleware.authUser,aiLimiter,upload.single('resume
 interviewRouter.get('/report/:interviewId',authMiddleware.authUser,interviewController.getInterviewReportByIdController)
 
 /**
+ * @route DELETE /api/interview/report/:interviewReportId
+ * @description delete interview report by interviewReportId
+ * @access Private
+ */
+interviewRouter.delete('/report/:interviewReportId', authMiddleware.authUser, interviewController.deleteInterviewReportController)
+
+/**
  * @route GET /api/interview/
  * @description get all interview rports of logged in user
  * @access Private
