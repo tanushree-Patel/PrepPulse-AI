@@ -75,9 +75,9 @@ const Home = () => {
   if (loading) {
     return (
       <main className='loading-screen'>
-        <h1>Loading your interview plan...</h1>
+        <div className='loading-spinner' aria-hidden='true' />
+        <p className='loading-text'>Loading your interview plan...</p>
       </main>
-
     )
   }
 
