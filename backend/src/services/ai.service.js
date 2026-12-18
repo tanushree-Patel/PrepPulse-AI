@@ -205,7 +205,7 @@ Requirements:
 - The final PDF MUST fit on EXACTLY ONE A4 page.
 - Never generate content that would overflow onto a second page.
 - Dynamic Content Density:
-  - If the candidate is a student or has limited professional experience, you should make their descriptions, projects, and achievements more detailed (e.g. 3-4 bullet points per project/experience, and slightly longer descriptions of 15-25 words per bullet) so that the content flows beautifully and naturally fills 75-90% of the single A4 page, avoiding looking empty or ending midway.
+  - If the candidate is a student or has limited professional experience, you should make their descriptions, projects, and achievements more detailed (e.g. 3-4 bullet points per project/experience, and slightly longer descriptions of 15-25 words per bullet) so that the content flows beautifully and naturally fills 90-95% of the single A4 page, avoiding looking empty or ending midway.
   - If the candidate has extensive experience, focus on summarizing and using 2-3 concise bullets per experience/project to ensure everything fits perfectly on exactly one page.
 - Prioritize the most relevant skills, experience, education, and projects for the target job description.
 - Limit professional summary to 2-3 sentences.
@@ -214,9 +214,11 @@ Requirements:
   - 3 work experiences (or 3 projects if work experience is limited)
   - Education: Include all levels of education present in the candidate's profile (including College/University, Class XII / 12th grade / Intermediate, and Class X / 10th grade if present), especially since they are a student/fresh graduate.
   - Certifications/Achievements if relevant
+- Preserve every section present in the Candidate Resume (including sections not listed above, such as Open Source Contributions). Never drop an entire section to fit the page.
 - Layout & Section Rules:
   - Skills: Always list each skills category vertically (each category on its own line/row, e.g. "**Languages**: JavaScript, C++") rather than in horizontal columns or a single row. This ensures readability and a clean structure.
-  - Bullets: Use standard vertical bullet lists (<ul> and <li>) for experiences, projects, and achievements.
+  - Bullets: Use standard vertical bullet lists (<ul> and <li>) for experiences, projects, and achievements. Keep as many bullets per project or experience as the candidate's own resume has, up to 5, and never drop a bullet that already exists in their resume. Do not invent new bullets that are not in it.
+  - No Resume Fallback: If the candidate gave no resume, work from the Self Description: write 4-5 bullets per project where the description supports them, and never invent facts that are not in it.
 - Do NOT include unnecessary explanations, objectives, hobbies, references, or filler content.
 - The design should be clean, modern, and professional with minimal colors.
 - Use readable fonts and compact spacing.
@@ -237,8 +239,8 @@ html, body {
     margin: 0;
     padding: 0;
     font-family: Arial, sans-serif;
-    font-size: 10.5px;
-    line-height: 1.35;
+    font-size: 11.5px;
+    line-height: 1.45;
     color: #333;
 }
 
@@ -297,9 +299,9 @@ a:hover {
 }
 </style>
 
-- The resume MUST fit on exactly ONE A4 page.
-- Keep the total content under 600 words.
-- If all information cannot fit, remove the least relevant items instead of reducing the font size below 10.5px.
+- The resume MUST fit on exactly ONE A4 page. If the content would overflow one page, step down the base font size to 11px and then 10.5px, never below.
+- Do not target a fixed word count. Fill 90-95% of the single A4 page and stay on exactly one page. For most candidates this lands between 550 and 750 words, but the page fill decides, not the word count.
+- If all information cannot fit, remove the least relevant bullet points inside a section instead of dropping whole sections or reducing the font size below 10.5px.
 
 - Return ONLY the JSON object. Do not include markdown or any additional text.
 
@@ -325,11 +327,11 @@ async function generateResumePdf({ resume, selfDescription, jobDescription }) {
     return await compileHtmlToPdf(html)
 }
 
-module.exports = { 
-    generateInterviewReport, 
+module.exports = {
+    generateInterviewReport,
     generateMoreQuestions,
     extendRoadmapPlan,
-    generateResumePdf, 
-    generateResumeHtml, 
-    compileHtmlToPdf 
+    generateResumePdf,
+    generateResumeHtml,
+    compileHtmlToPdf
 }
