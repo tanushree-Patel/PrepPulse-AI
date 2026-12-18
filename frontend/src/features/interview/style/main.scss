@@ -6,3 +6,9 @@
 @use './roadmap' as *;
 @use './sidebar' as *;
 @use './resume-editor' as *;
+
+.resume-preview-error {
+    margin: 0 0 0.5rem;
+    font-size: 0.8rem;
+    color: #ff4d4d;
+}

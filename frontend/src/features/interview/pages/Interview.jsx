@@ -66,6 +66,7 @@ const Interview = () => {
     const { interviewId } = useParams()
     const [downloadOpen, setDownloadOpen] = useState(false)
     const [editorOpen, setEditorOpen] = useState(false)
+    const [previewError, setPreviewError] = useState('')
     const [actionLoading, setActionLoading] = useState(null)
     const [actionError, setActionError] = useState(null)
     const navigate = useNavigate()
@@ -136,7 +137,10 @@ const Interview = () => {
                     <div className='download-dropdown-container'>
                         <p className='download-hint-text'>Tailored ATS Resume</p>
                         <button
-                            onClick={() => setEditorOpen(true)}
+                            onClick={() => {
+                                setPreviewError('')
+                                setEditorOpen(true)
+                            }}
                             className='button primary-button resume-preview-btn'
                             style={{ marginBottom: '0.5rem', width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.45rem', padding: '0.65rem 0.5rem' }}
                         >
@@ -146,6 +150,9 @@ const Interview = () => {
                             </svg>
                             Preview &amp; Edit
                         </button>
+                        {previewError && (
+                            <p className='resume-preview-error'>{previewError}</p>
+                        )}
                         <div className='download-btn-group'>
                             <button
                                 onClick={() => {
@@ -427,7 +434,8 @@ const Interview = () => {
             {editorOpen && (
                 <ResumeEditorModal 
                     interviewId={interviewId} 
-                    onClose={() => setEditorOpen(false)} 
+                    onClose={() => setEditorOpen(false)}
+                    onLoadError={() => setPreviewError("Couldn't generate the resume draft, try again")}
                 />
             )}
         </div>

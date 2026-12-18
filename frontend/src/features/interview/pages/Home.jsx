@@ -15,6 +15,7 @@ const Home = () => {
   const [showCustomOptions, setShowCustomOptions] = useState(false)
   const [pendingDelete, setPendingDelete] = useState(null)
   const [isDeleting, setIsDeleting] = useState(false)
+  const [resumeFile, setResumeFile] = useState(null)
   const resumeInputRef = useRef()
 
   const navigate = useNavigate()
@@ -46,6 +47,26 @@ const Home = () => {
     setPendingDelete(null)
   }
 
+  const handleResumeChange = (e) => {
+    const file = e.target.files?.[0] || null
+    setResumeFile(file)
+  }
+
+  const handleRemoveResume = (e) => {
+    e.preventDefault()
+    e.stopPropagation()
+    setResumeFile(null)
+    if (resumeInputRef.current) {
+      resumeInputRef.current.value = ''
+    }
+  }
+
+  const formatFileSize = (bytes) => {
+    if (bytes < 1024) return `${bytes} B`
+    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`
+    return `${(bytes / (1024 * 1024)).toFixed(2)} MB`
+  }
+
   const handleGenerateReport = async () => {
     if (!title.trim()) {
       alert("Please enter a Job Title / Plan Name.")
@@ -55,8 +76,8 @@ const Home = () => {
       alert("Please enter a Target Job Description.")
       return
     }
-    const resumeFile = resumeInputRef.current.files[0]
-    if (!resumeFile && !selfDescription.trim()) {
+    const selectedResume = resumeFile || resumeInputRef.current?.files?.[0] || null
+    if (!selectedResume && !selfDescription.trim()) {
       alert("Please upload a resume or provide a self-description.")
       return
     }
@@ -64,7 +85,7 @@ const Home = () => {
     const data = await generateReport({ 
       jobDescription, 
       selfDescription, 
-      resumeFile, 
+      resumeFile: selectedResume, 
       title,
       roadmapDays: finalDays || 7,
       questionCount: questionCount || 5
@@ -135,13 +156,29 @@ const Home = () => {
                 Upload Resume
                 <span className='badge badge-best'>Best Results</span>
               </label>
-              <label htmlFor="resume" className='dropzone'>
+              <label htmlFor="resume" className={`dropzone ${resumeFile ? 'dropzone-selected' : ''}`}>
                 <span className='dropzone-icon'>
                   <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="16 16 12 12 8 16" /><line x1="12" y1="12" x2="12" y2="21" /><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3" /></svg>
                 </span>
-                <p className='dropdzone-title'>Click to upload or drag &amp; drop </p>
-                <p className='dropzone-subtitle'>PDF (Max 5MB)</p>
-                <input ref={resumeInputRef} hidden type="file" id='resume' name='resume' accept='.pdf' />
+                {resumeFile ? (
+                  <>
+                    <p className='dropzone-title'>{resumeFile.name}</p>
+                    <p className='dropzone-subtitle'>{formatFileSize(resumeFile.size)} &bull; Click to change</p>
+                    <button
+                      type="button"
+                      className="dropzone-remove-btn"
+                      onClick={handleRemoveResume}
+                    >
+                      Remove
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <p className='dropdzone-title'>Click to upload or drag &amp; drop </p>
+                    <p className='dropzone-subtitle'>PDF (Max 5MB)</p>
+                  </>
+                )}
+                <input ref={resumeInputRef} hidden type="file" id='resume' name='resume' accept='.pdf' onChange={handleResumeChange} />
               </label>
             </div>
 

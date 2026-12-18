@@ -40,7 +40,7 @@ const formatHtml = (html) => {
     return formatted.trim();
 };
 
-export const ResumeEditorModal = ({ interviewId, onClose }) => {
+export const ResumeEditorModal = ({ interviewId, onClose, onLoadError }) => {
     const [html, setHtml] = useState('');
     const [initialLoading, setInitialLoading] = useState(true);
     const [saving, setSaving] = useState(false);
@@ -59,7 +59,10 @@ export const ResumeEditorModal = ({ interviewId, onClose }) => {
                 }
             } catch (err) {
                 console.error("Failed to load resume HTML:", err);
-                alert("Failed to generate resume draft. Please try again.");
+                if (isMounted) {
+                    if (onLoadError) onLoadError();
+                    onClose();
+                }
             } finally {
                 if (isMounted) setInitialLoading(false);
             }
