@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react'
 import '../style/home.scss'
 import { useInterview } from '../hooks/useInterview'
 import { useNavigate, Link } from 'react-router'
-import LoadingScreen from '../../../components/LoadingScreen'
 
 const Home = () => {
 
@@ -71,10 +70,6 @@ const Home = () => {
       questionCount: questionCount || 5
     })
     navigate(`/interview/${data._id}`)
-  }
-
-  if (loading) {
-    return <LoadingScreen text="Loading your interview plan..." />
   }
 
   return (
@@ -298,36 +293,46 @@ const Home = () => {
       </div>
 
       {/*Recent Reports Llist */}
-      {reports.length > 0 && (
+      {loading ? (
         <section className="recent-reports">
           <h2>My Recent Interview Plan</h2>
-          <ul className="reports-list">
-            {reports.map(report => {
-              const displayScore = report.atsBreakdown?.overallScore ?? report.matchScore
-              return (
-                <li key={report._id} className="report-item"
-                  onClick={() => navigate(`/interview/${report._id}`)}
-                >
-                  <h3>{report.title || 'Untitled Position'}</h3>
-                  <p className="report-meta">Generated on {new Date(report.createdAt).toLocaleDateString()}</p>
-                  <div className="report-item-footer">
-                    <p className={`match-score ${displayScore >= 80 ? 'score-high' : displayScore >= 60 ? 'score-mid' : 'score-low'}`}>
-                      Match Score: {displayScore}%
-                    </p>
-                    <button
-                      type="button"
-                      className="delete-report-btn"
-                      onClick={(e) => handleDeleteClick(e, report)}
-                      aria-label={`Delete ${report.title || 'Untitled Position'}`}
-                    >
-                      Delete
-                    </button>
-                  </div>
-                </li>
-              )
-            })}
-          </ul>
+          <div className="reports-loading">
+            <div className="loading-spinner" aria-hidden="true" />
+            <p className="loading-text">Loading your interview plan...</p>
+          </div>
         </section>
+      ) : (
+        reports.length > 0 && (
+          <section className="recent-reports">
+            <h2>My Recent Interview Plan</h2>
+            <ul className="reports-list">
+              {reports.map(report => {
+                const displayScore = report.atsBreakdown?.overallScore ?? report.matchScore
+                return (
+                  <li key={report._id} className="report-item"
+                    onClick={() => navigate(`/interview/${report._id}`)}
+                  >
+                    <h3>{report.title || 'Untitled Position'}</h3>
+                    <p className="report-meta">Generated on {new Date(report.createdAt).toLocaleDateString()}</p>
+                    <div className="report-item-footer">
+                      <p className={`match-score ${displayScore >= 80 ? 'score-high' : displayScore >= 60 ? 'score-mid' : 'score-low'}`}>
+                        Match Score: {displayScore}%
+                      </p>
+                      <button
+                        type="button"
+                        className="delete-report-btn"
+                        onClick={(e) => handleDeleteClick(e, report)}
+                        aria-label={`Delete ${report.title || 'Untitled Position'}`}
+                      >
+                        Delete
+                      </button>
+                    </div>
+                  </li>
+                )
+              })}
+            </ul>
+          </section>
+        )
       )}
 
 

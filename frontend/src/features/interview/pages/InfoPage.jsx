@@ -81,14 +81,14 @@ const InfoPage = ({ page }) => {
         <p>{content.subtitle}</p>
       </header>
 
-      <main className='info-card'>
+      <div className='info-card'>
         {content.items.map((item) => (
           <section key={item.heading} className='info-item'>
             <h2>{item.heading}</h2>
             <p>{item.body}</p>
           </section>
         ))}
-      </main>
+      </div>
     </div>
   )
 }

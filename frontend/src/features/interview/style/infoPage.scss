@@ -68,12 +68,14 @@ $font-stack: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, s
 .info-card {
     width: 100%;
     max-width: 760px;
+    min-height: auto;
     background-color: $bg-card;
     border: 1px solid $border-color;
     border-radius: 1rem;
     padding: 1.75rem;
     display: flex;
     flex-direction: column;
+    justify-content: flex-start;
     gap: 1.25rem;
     box-sizing: border-box;
 }

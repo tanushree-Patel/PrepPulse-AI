@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import '../auth.form.scss'
 import { useNavigate, Link } from 'react-router'
-import LoadingScreen from '../../../components/LoadingScreen'
 import { useAuth } from '../hooks/useAuth'
 
 const Login = () => {
@@ -21,10 +20,6 @@ const Login = () => {
     } catch (err) {
       setError(err.response?.data?.message || err.message || "Login failed. Please check your credentials.")
     }
-  }
-
-  if (loading) {
-    return <LoadingScreen />
   }
 
   return (
@@ -64,7 +59,16 @@ const Login = () => {
                   required
                 />
               </div>
-              <button className="button primary-button">Login</button>
+              <button type="submit" className="button primary-button login-submit-btn" disabled={loading}>
+                {loading ? (
+                  <>
+                    <span className="btn-spinner" aria-hidden="true" />
+                    Logging in...
+                  </>
+                ) : (
+                  'Login'
+                )}
+              </button>
 
               <div className="google-divider">
                 <hr />
