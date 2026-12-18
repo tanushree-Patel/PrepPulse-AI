@@ -1,4 +1,4 @@
-const rateLimit = require('express-rate-limit');
+const { rateLimit, ipKeyGenerator } = require('express-rate-limit');
 const { RedisStore } = require('rate-limit-redis');
 const { redisClient } = require('../config/redis');
 
@@ -23,8 +23,8 @@ const aiLimiter = rateLimit({
         prefix: 'rl:ai:'
     }),
     keyGenerator: (req) => {
-        // Rate limit by User ID if authenticated, else by client IP
-        return req.user?.id || req.ip;
+        // Rate limit by User ID if authenticated, else by normalized client IP
+        return req.user?.id || ipKeyGenerator(req.ip);
     },
     handler: (req, res) => {
         return res.status(429).json({
