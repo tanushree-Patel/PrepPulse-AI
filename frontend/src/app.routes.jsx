@@ -7,6 +7,7 @@ import Interview from './features/interview/pages/Interview'
 import Download from './features/interview/pages/Download'
 import MainLayout from './features/MainLayout'
 import VerifyOtp from './features/auth/Pages/VerifyOtp'
+import InfoPage from './features/interview/pages/InfoPage'
 
 
 export const router=createBrowserRouter(
@@ -34,6 +35,15 @@ export const router=createBrowserRouter(
         },{
             path:'/verify-otp',
             element:<VerifyOtp/>
+        },{
+            path:'/privacy',
+            element:<InfoPage page="privacy"/>
+        },{
+            path:'/terms',
+            element:<InfoPage page="terms"/>
+        },{
+            path:'/help',
+            element:<InfoPage page="help"/>
         }]
     }
     ]

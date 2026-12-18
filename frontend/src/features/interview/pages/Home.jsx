@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import '../style/home.scss'
 import { useInterview } from '../hooks/useInterview'
-import { useNavigate } from 'react-router'
+import { useNavigate, Link } from 'react-router'
+import LoadingScreen from '../../../components/LoadingScreen'
 
 const Home = () => {
 
@@ -73,12 +74,7 @@ const Home = () => {
   }
 
   if (loading) {
-    return (
-      <main className='loading-screen'>
-        <div className='loading-spinner' aria-hidden='true' />
-        <p className='loading-text'>Loading your interview plan...</p>
-      </main>
-    )
+    return <LoadingScreen text="Loading your interview plan..." />
   }
 
   return (
@@ -370,9 +366,9 @@ const Home = () => {
 
       <footer className="page-footer">
 
-        <a href="#">Privacy Policy</a>
-        <a href="#">Terms of Services</a>
-        <a href="#">Help center</a>
+        <Link to="/privacy">Privacy Policy</Link>
+        <Link to="/terms">Terms of Service</Link>
+        <Link to="/help">Help Center</Link>
       </footer>
 
     </div>

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import '../style/main.scss'
 import { useInterview } from '../hooks/useInterview'
 import { useParams, useNavigate } from 'react-router'
+import LoadingScreen from '../../../components/LoadingScreen'
 import { ResumeEditorModal } from '../components/ResumeEditorModal'
 
 const NAV_ITEMS = [
@@ -100,12 +101,7 @@ const Interview = () => {
     }, [interviewId])
 
     if (loading || !report) {
-        return (
-            <main className='loading-screen'>
-                <div className='loading-spinner' aria-hidden='true' />
-                <p className='loading-text'>Loading your interview plan...</p>
-            </main>
-        )
+        return <LoadingScreen text="Loading your interview plan..." />
     }
 
     const scoreColor =

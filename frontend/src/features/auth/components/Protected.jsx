@@ -1,13 +1,12 @@
 import { useAuth } from '../hooks/useAuth'
 import { Navigate } from 'react-router'
+import LoadingScreen from '../../../components/LoadingScreen'
 
 const Protected = ({children}) => {
     const {user,loading}=useAuth()
    
     if(loading){
-        return (
-            <main><h1>Loading.....</h1></main>
-        )
+        return <LoadingScreen />
     }
     if(!user){
        return <Navigate to={'/login'}/>

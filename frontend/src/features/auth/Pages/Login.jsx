@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import '../auth.form.scss'
 import { useNavigate, Link } from 'react-router'
+import LoadingScreen from '../../../components/LoadingScreen'
 import { useAuth } from '../hooks/useAuth'
 
 const Login = () => {
@@ -23,11 +24,7 @@ const Login = () => {
   }
 
   if (loading) {
-    return (
-      <main>
-        <h1>Loading.....</h1>
-      </main>
-    )
+    return <LoadingScreen />
   }
 
   return (

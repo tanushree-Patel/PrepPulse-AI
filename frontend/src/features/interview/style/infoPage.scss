@@ -1,0 +1,114 @@
+$bg-page: var(--bg-page);
+$bg-card: var(--bg-card);
+$bg-panel: var(--bg-panel);
+$border-color: var(--border-color);
+$text-primary: var(--text-primary);
+$text-muted: var(--text-muted);
+$accent: #c28488;
+$font-stack: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+.info-page {
+    width: 100%;
+    min-height: 100vh;
+    background-color: $bg-page;
+    color: $text-primary;
+    font-family: $font-stack;
+    padding: 3rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2rem;
+    box-sizing: border-box;
+}
+
+.info-header {
+    position: relative;
+    width: 100%;
+    max-width: 760px;
+    text-align: center;
+
+    .info-back-btn {
+        position: absolute;
+        left: 0;
+        top: 50%;
+        transform: translateY(-50%);
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        background: transparent;
+        border: 1px solid $border-color;
+        border-radius: 0.5rem;
+        color: $text-muted;
+        padding: 0.45rem 0.85rem;
+        font-size: 0.85rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: border-color 0.2s ease, color 0.2s ease;
+
+        &:hover {
+            border-color: $accent;
+            color: $text-primary;
+        }
+    }
+
+    h1 {
+        font-size: 2rem;
+        font-weight: 700;
+        margin: 0 0 0.4rem;
+        color: $text-primary;
+    }
+
+    p {
+        margin: 0;
+        color: $text-muted;
+        font-size: 0.95rem;
+    }
+}
+
+.info-card {
+    width: 100%;
+    max-width: 760px;
+    background-color: $bg-card;
+    border: 1px solid $border-color;
+    border-radius: 1rem;
+    padding: 1.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    box-sizing: border-box;
+}
+
+.info-item {
+    background-color: $bg-panel;
+    border: 1px solid $border-color;
+    border-radius: 0.75rem;
+    padding: 1.15rem 1.25rem;
+
+    h2 {
+        margin: 0 0 0.45rem;
+        font-size: 1rem;
+        font-weight: 600;
+        color: $text-primary;
+    }
+
+    p {
+        margin: 0;
+        font-size: 0.9rem;
+        line-height: 1.55;
+        color: $text-muted;
+    }
+}
+
+@media (max-width: 640px) {
+    .info-header {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.75rem;
+
+        .info-back-btn {
+            position: static;
+            transform: none;
+        }
+    }
+}
