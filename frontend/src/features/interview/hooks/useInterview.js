@@ -1,6 +1,6 @@
 import { useContext } from "react";
 import { useParams } from "react-router";
-import { getAllInterviewReports, generateInterviewreport, getInterviewReportById, generateResumePdf, addMoreQuestionsApi, extendRoadmapApi, deleteInterviewReportApi } from "../services/interview.api";
+import { getAllInterviewReports, generateInterviewreport, getInterviewReportById, getResumeHtmlApi, addMoreQuestionsApi, extendRoadmapApi, deleteInterviewReportApi } from "../services/interview.api";
 import { InterviewContext } from "../interview.context";
 
 export const useInterview = () => {
@@ -84,33 +84,61 @@ export const useInterview = () => {
         return response.interviewReport
     }
 
+    const printResumeHtml = (html) => {
+        const printStyle = '<style>@page { size: A4; margin: 0; }</style>'
+        const printableHtml = html.includes('</head>')
+            ? html.replace('</head>', `${printStyle}</head>`)
+            : `${printStyle}${html}`
+
+        const existingFrame = document.getElementById('resume-print-iframe')
+        if (existingFrame) existingFrame.remove()
+
+        const iframe = document.createElement('iframe')
+        iframe.id = 'resume-print-iframe'
+        iframe.style.position = 'fixed'
+        iframe.style.right = '0'
+        iframe.style.bottom = '0'
+        iframe.style.width = '0'
+        iframe.style.height = '0'
+        iframe.style.border = '0'
+        iframe.style.visibility = 'hidden'
+        document.body.appendChild(iframe)
+
+        const doc = iframe.contentWindow.document
+        doc.open()
+        doc.write(printableHtml)
+        doc.close()
+
+        iframe.contentWindow.focus()
+        iframe.contentWindow.print()
+    }
+
+    const fetchAndPrintResumePdf = async (interviewReportId) => {
+        let html = report?._id === interviewReportId ? report?.generatedResumeHtml : null
+        if (!html) {
+            const response = await getResumeHtmlApi(interviewReportId)
+            html = response?.html
+        }
+        if (!html) {
+            throw new Error("Resume HTML not found")
+        }
+        printResumeHtml(html)
+    }
+
     const getResumePdf = async (interviewReportId) => {
-        setloading(true)
         try {
-            const response = await generateResumePdf({ interviewReportId })
-            const url = window.URL.createObjectURL(new Blob([response], { type: 'application/pdf' }))
-            const link = document.createElement('a')
-            link.href = url
-            link.setAttribute('download', `resume_${interviewReportId}.pdf`)
-            document.body.appendChild(link)
-            link.click()
+            await fetchAndPrintResumePdf(interviewReportId)
         } catch (err) {
             console.error("Error generating resume PDF:", err)
-        } finally {
-            setloading(false)
         }
     }
 
     const viewResumePdf = async (interviewReportId) => {
-        setloading(true)
         try {
-            const response = await generateResumePdf({ interviewReportId })
-            const url = window.URL.createObjectURL(new Blob([response], { type: 'application/pdf' }))
-            window.open(url, '_blank')
+            await fetchAndPrintResumePdf(interviewReportId)
         } catch (err) {
             console.error("Error viewing resume PDF:", err)
-        } finally {
-            setloading(false)
+            throw err
         }
     }
 

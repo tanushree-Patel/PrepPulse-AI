@@ -1,15 +1,25 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { useInterview } from '../hooks/useInterview'
 import '../style/download.scss'
 
 const Download = () => {
   const { loading, reports, getReports, getResumePdf, viewResumePdf } = useInterview()
+  const [viewError, setViewError] = useState({ id: null, message: '' })
   const navigate = useNavigate()
 
   useEffect(() => {
     getReports()
   }, [])
+
+  const handleViewPdf = async (reportId) => {
+    setViewError({ id: null, message: '' })
+    try {
+      await viewResumePdf(reportId)
+    } catch {
+      setViewError({ id: reportId, message: "Couldn't load PDF, try again" })
+    }
+  }
 
   return (
     <div className='downloads-page'>
@@ -60,13 +70,16 @@ const Download = () => {
                        Generate &amp; Download
                     </button>
                     <button 
-                      onClick={() => viewResumePdf(report._id)}
+                      onClick={() => handleViewPdf(report._id)}
                       className='button card-view-btn'
                     >
                       <svg height="0.9rem" style={{ marginRight: "0.5rem" }} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
                       View PDF
                     </button>
                   </div>
+                  {viewError.id === report._id && (
+                    <p className='pdf-view-error'>{viewError.message}</p>
+                  )}
                 </div>
               ))}
             </div>
