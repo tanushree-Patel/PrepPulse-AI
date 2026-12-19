@@ -50,6 +50,8 @@ export const ResumeEditorModal = ({ interviewId, onClose, onLoadError }) => {
     const [saveStatus, setSaveStatus] = useState('');
     const [viewMode, setViewMode] = useState('split'); // 'split' or 'preview'
     const skipNextDebounceRef = useRef(false);
+    const previewIframeRef = useRef(null);
+    const lastPreviewWidthRef = useRef(0);
 
     useEffect(() => {
         let isMounted = true;
@@ -90,7 +92,8 @@ export const ResumeEditorModal = ({ interviewId, onClose, onLoadError }) => {
         }
         let cancelled = false;
         const timer = setTimeout(async () => {
-            const fitted = await fitResumeToA4(html);
+            const widthPx = previewIframeRef.current?.clientWidth || 0;
+            const fitted = await fitResumeToA4(html, { widthPx });
             if (!cancelled) {
                 setFittedHtml(fitted);
             }
@@ -99,6 +102,30 @@ export const ResumeEditorModal = ({ interviewId, onClose, onLoadError }) => {
         return () => {
             cancelled = true;
             clearTimeout(timer);
+        };
+    }, [html, initialLoading]);
+
+    useEffect(() => {
+        const iframeEl = previewIframeRef.current;
+        if (!iframeEl || initialLoading || !html || typeof ResizeObserver === 'undefined') return;
+
+        let cancelled = false;
+        const observer = new ResizeObserver((entries) => {
+            const entry = entries[0];
+            const nextWidth = Math.round(entry?.contentRect?.width || iframeEl.clientWidth || 0);
+            if (!nextWidth || nextWidth === lastPreviewWidthRef.current) return;
+            lastPreviewWidthRef.current = nextWidth;
+            fitResumeToA4(html, { widthPx: nextWidth }).then((fitted) => {
+                if (!cancelled) {
+                    setFittedHtml(fitted);
+                }
+            });
+        });
+
+        observer.observe(iframeEl);
+        return () => {
+            cancelled = true;
+            observer.disconnect();
         };
     }, [html, initialLoading]);
 
@@ -241,6 +268,7 @@ export const ResumeEditorModal = ({ interviewId, onClose, onLoadError }) => {
                             </div>
                             <div className="iframe-wrapper">
                                 <iframe
+                                    ref={previewIframeRef}
                                     srcDoc={fittedHtml || html}
                                     title="ATS Resume Preview"
                                     className="resume-preview-iframe"

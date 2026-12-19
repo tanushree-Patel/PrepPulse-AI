@@ -1,14 +1,17 @@
 const PX_PER_MM = 96 / 25.4;
-const A4_CONTENT_HEIGHT_PX = (297 - 24) * PX_PER_MM;
-const TARGET_FILL_HEIGHT = A4_CONTENT_HEIGHT_PX * 0.93;
-const LIMIT_HEIGHT = A4_CONTENT_HEIGHT_PX * 0.98;
+const A4_HEIGHT_PX = 297 * PX_PER_MM;
+const TARGET_FILL_HEIGHT = A4_HEIGHT_PX * 0.93;
+const LIMIT_HEIGHT = A4_HEIGHT_PX * 0.98;
 const MIN_SCALE = 0.75;
 const MAX_SCALE = 1.45;
 const MAX_TRIM_REMOVALS = 10;
 
+const BASE_LAYOUT_CSS =
+  '@page{size:A4;margin:0}html,body{height:auto !important;min-height:0 !important}body{padding:12mm 15mm !important;box-sizing:border-box}';
+
 const buildCssVarStyleBody = (scale) => {
   const s = Number(scale.toFixed(4));
-  return `:root{--s:${s}}html,body{font-size:calc(11.5px * var(--s));line-height:calc(1.55 * var(--s))}h1{font-size:calc(20px * var(--s));margin:0 0 calc(4px * var(--s))}h2{font-size:calc(12.5px * var(--s));margin:calc(20px * var(--s)) 0 calc(8px * var(--s))}p{margin:calc(4px * var(--s)) 0 calc(5px * var(--s))}ul{margin:calc(5px * var(--s)) 0}li{margin:calc(5px * var(--s)) 0}section{margin-bottom:calc(14px * var(--s))}`;
+  return `${BASE_LAYOUT_CSS}:root{--s:${s}}html,body{font-size:calc(11.5px * var(--s));line-height:calc(1.55 * var(--s))}h1{font-size:calc(20px * var(--s));margin:0 0 calc(4px * var(--s))}h2{font-size:calc(12.5px * var(--s));margin:calc(20px * var(--s)) 0 calc(8px * var(--s))}p{margin:calc(4px * var(--s)) 0 calc(5px * var(--s))}ul{margin:calc(5px * var(--s)) 0}li{margin:calc(5px * var(--s)) 0}section{margin-bottom:calc(14px * var(--s))}`;
 };
 
 const stripExistingAutoFit = (html) =>
@@ -40,17 +43,23 @@ const pickSectionToTrim = (doc) => {
   return sections[sections.length - 1];
 };
 
-export const fitResumeToA4 = async (rawHtml) => {
+const measureBodyHeight = (doc) => {
+  const rect = doc.body?.getBoundingClientRect();
+  return rect ? rect.height : 0;
+};
+
+export const fitResumeToA4 = async (rawHtml, options = {}) => {
   if (!rawHtml || typeof document === 'undefined') return rawHtml;
 
+  const { widthPx } = options;
   const cleanHtml = stripExistingAutoFit(rawHtml);
 
   const iframe = document.createElement('iframe');
   iframe.style.position = 'fixed';
   iframe.style.left = '-9999px';
   iframe.style.top = '0';
-  iframe.style.width = '180mm';
-  iframe.style.height = '2000px';
+  iframe.style.width = widthPx && widthPx > 0 ? `${widthPx}px` : '210mm';
+  iframe.style.height = '1px';
   iframe.style.border = '0';
   iframe.style.visibility = 'hidden';
   document.body.appendChild(iframe);
@@ -62,13 +71,18 @@ export const fitResumeToA4 = async (rawHtml) => {
     });
 
     const doc = iframe.contentDocument || iframe.contentWindow?.document;
-    if (!doc || !doc.documentElement) return cleanHtml;
+    if (!doc || !doc.documentElement || !doc.body) return cleanHtml;
+
+    const layoutStyleEl = doc.createElement('style');
+    layoutStyleEl.id = 'auto-fit-layout-temp';
+    layoutStyleEl.textContent = BASE_LAYOUT_CSS;
+    (doc.head || doc.documentElement).appendChild(layoutStyleEl);
 
     if (doc.fonts?.ready) {
       await doc.fonts.ready;
     }
 
-    const measured = doc.documentElement.scrollHeight;
+    const measured = measureBodyHeight(doc);
     if (!measured) return cleanHtml;
 
     let scale = 1;
@@ -84,16 +98,16 @@ export const fitResumeToA4 = async (rawHtml) => {
 
     if (scale !== 1) {
       doc.documentElement.style.zoom = String(scale);
-      newHeight = doc.documentElement.scrollHeight;
+      newHeight = measureBodyHeight(doc);
 
-      if (newHeight === measured) {
+      if (Math.abs(newHeight - measured) < 0.5) {
         useCssVars = true;
         doc.documentElement.style.zoom = '';
         tempStyleEl = doc.createElement('style');
         tempStyleEl.id = 'auto-fit-temp';
         tempStyleEl.textContent = buildCssVarStyleBody(scale);
         (doc.head || doc.documentElement).appendChild(tempStyleEl);
-        newHeight = doc.documentElement.scrollHeight;
+        newHeight = measureBodyHeight(doc);
       }
 
       if (newHeight > LIMIT_HEIGHT) {
@@ -103,7 +117,7 @@ export const fitResumeToA4 = async (rawHtml) => {
         } else {
           doc.documentElement.style.zoom = String(scale);
         }
-        newHeight = doc.documentElement.scrollHeight;
+        newHeight = measureBodyHeight(doc);
       }
     }
 
@@ -116,9 +130,19 @@ export const fitResumeToA4 = async (rawHtml) => {
         if (bullets.length <= 1) break;
         bullets[bullets.length - 1].remove();
         trimmed = true;
-        newHeight = doc.documentElement.scrollHeight;
+        newHeight = measureBodyHeight(doc);
       }
     }
+
+    console.log('[fitResumeToA4]', {
+      measured: Math.round(measured * 100) / 100,
+      target: Math.round(TARGET_FILL_HEIGHT * 100) / 100,
+      limit: Math.round(LIMIT_HEIGHT * 100) / 100,
+      scale: Number(scale.toFixed(4)),
+      newHeight: Math.round(newHeight * 100) / 100,
+      useCssVars,
+      trimmed
+    });
 
     let outputHtml = cleanHtml;
     if (trimmed && doc.body) {
@@ -134,7 +158,7 @@ export const fitResumeToA4 = async (rawHtml) => {
 
     const styleBody = useCssVars
       ? buildCssVarStyleBody(scale)
-      : `html{zoom:${Number(scale.toFixed(4))}}`;
+      : `${BASE_LAYOUT_CSS}html{zoom:${Number(scale.toFixed(4))}}`;
 
     return injectAutoFitStyle(outputHtml, styleBody);
   } finally {

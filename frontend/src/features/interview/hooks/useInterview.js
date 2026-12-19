@@ -86,11 +86,7 @@ export const useInterview = () => {
     }
 
     const printResumeHtml = async (html) => {
-        const fittedHtml = await fitResumeToA4(html)
-        const printStyle = '<style>@page { size: A4; margin: 0; }</style>'
-        const printableHtml = fittedHtml.includes('</head>')
-            ? fittedHtml.replace('</head>', `${printStyle}</head>`)
-            : `${printStyle}${fittedHtml}`
+        const printableHtml = await fitResumeToA4(html)
 
         const existingFrame = document.getElementById('resume-print-iframe')
         if (existingFrame) existingFrame.remove()
