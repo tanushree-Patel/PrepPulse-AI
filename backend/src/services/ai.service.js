@@ -205,8 +205,11 @@ Requirements:
 - The final PDF MUST fit on EXACTLY ONE A4 page.
 - Never generate content that would overflow onto a second page.
 - Dynamic Content Density:
-  - If the candidate is a student or has limited professional experience, you should make their descriptions, projects, and achievements more detailed (e.g. 3-4 bullet points per project/experience, and slightly longer descriptions of 15-25 words per bullet) so that the content flows beautifully and naturally fills 90-95% of the single A4 page, avoiding looking empty or ending midway.
-  - If the candidate has extensive experience, focus on summarizing and using 2-3 concise bullets per experience/project to ensure everything fits perfectly on exactly one page.
+  - Lay out the resume first using the candidate's own bullets, projects and wording at their natural length. Every fact must come from the candidate's resume or self description - never invent bullets, skills or achievements.
+  - If that content already fills 85% or more of the single A4 page, do not expand anything: only adjust spacing slightly if it overflows, and step the font size down to 11px and then 10.5px, never below.
+  - Only if the content ends above 85% of the page height, expand each bullet's wording to 18-25 words using the stack, the outcome and the mechanism the resume already implies, then increase h2 margin to 18px, li margin to 4px and line-height to 1.5 progressively until the page is 88-92% full.
+  - The page must always fit exactly one A4 sheet and must never overflow. The last section must not end before three-quarters of the page.
+  - Never pad with empty space, never add filler sections such as objectives, hobbies or references, and never drop an entire section - if something must go, remove the least relevant bullet inside a section.
 - Prioritize the most relevant skills, experience, education, and projects for the target job description.
 - Limit professional summary to 2-3 sentences.
 - Include at most:
