@@ -243,7 +243,7 @@ html, body {
     padding: 0;
     font-family: Arial, sans-serif;
     font-size: 11.5px;
-    line-height: 1.45;
+    line-height: 1.55;
     color: #333;
 }
 
@@ -265,9 +265,9 @@ h1 {
 }
 
 h2 {
-    font-size: 12px;
+    font-size: 12.5px;
     font-weight: 700;
-    margin: 14px 0 6px;
+    margin: 20px 0 8px;
     border-bottom: 1.5px solid #222;
     padding-bottom: 3px;
     color: #111;
@@ -276,20 +276,20 @@ h2 {
 }
 
 p {
-    margin: 3px 0 4px;
+    margin: 4px 0 5px;
 }
 
 ul {
-    margin: 4px 0;
+    margin: 5px 0;
     padding-left: 18px;
 }
 
 li {
-    margin: 3px 0;
+    margin: 5px 0;
 }
 
 section {
-    margin-bottom: 10px;
+    margin-bottom: 14px;
 }
 
 a {
@@ -305,6 +305,7 @@ a:hover {
 - The resume MUST fit on exactly ONE A4 page. If the content would overflow one page, step down the base font size to 11px and then 10.5px, never below.
 - Do not target a fixed word count. Fill 90-95% of the single A4 page and stay on exactly one page. For most candidates this lands between 550 and 750 words, but the page fill decides, not the word count.
 - If all information cannot fit, remove the least relevant bullet points inside a section instead of dropping whole sections or reducing the font size below 10.5px.
+- The finished content must extend to at least 90% of the A4 page height. If it does not, increase section margin-bottom and li margin by 2px and check the layout again, repeating until 90-95% is filled. Never return a page that is more than 15% empty at the bottom.
 
 - Return ONLY the JSON object. Do not include markdown or any additional text.
 
