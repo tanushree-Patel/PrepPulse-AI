@@ -1,5 +1,6 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { getResumeHtmlApi, saveResumeHtmlApi, compileCustomPdfApi } from '../services/interview.api';
+import { fitResumeToA4 } from '../utils/fitResumeToA4';
 
 // Auto-formats and indents minified HTML for clean readability in the editor
 const formatHtml = (html) => {
@@ -42,11 +43,13 @@ const formatHtml = (html) => {
 
 export const ResumeEditorModal = ({ interviewId, onClose, onLoadError }) => {
     const [html, setHtml] = useState('');
+    const [fittedHtml, setFittedHtml] = useState('');
     const [initialLoading, setInitialLoading] = useState(true);
     const [saving, setSaving] = useState(false);
     const [compiling, setCompiling] = useState(false);
     const [saveStatus, setSaveStatus] = useState('');
     const [viewMode, setViewMode] = useState('split'); // 'split' or 'preview'
+    const skipNextDebounceRef = useRef(false);
 
     useEffect(() => {
         let isMounted = true;
@@ -54,8 +57,12 @@ export const ResumeEditorModal = ({ interviewId, onClose, onLoadError }) => {
             try {
                 setInitialLoading(true);
                 const data = await getResumeHtmlApi(interviewId);
+                const formatted = formatHtml(data.html || '');
+                const fitted = await fitResumeToA4(formatted);
                 if (isMounted) {
-                    setHtml(formatHtml(data.html || ''));
+                    skipNextDebounceRef.current = true;
+                    setHtml(formatted);
+                    setFittedHtml(fitted);
                 }
             } catch (err) {
                 console.error("Failed to load resume HTML:", err);
@@ -74,6 +81,26 @@ export const ResumeEditorModal = ({ interviewId, onClose, onLoadError }) => {
 
         return () => { isMounted = false; };
     }, [interviewId]);
+
+    useEffect(() => {
+        if (initialLoading || !html) return;
+        if (skipNextDebounceRef.current) {
+            skipNextDebounceRef.current = false;
+            return;
+        }
+        let cancelled = false;
+        const timer = setTimeout(async () => {
+            const fitted = await fitResumeToA4(html);
+            if (!cancelled) {
+                setFittedHtml(fitted);
+            }
+        }, 300);
+
+        return () => {
+            cancelled = true;
+            clearTimeout(timer);
+        };
+    }, [html, initialLoading]);
 
     const handleSave = async () => {
         try {
@@ -214,7 +241,7 @@ export const ResumeEditorModal = ({ interviewId, onClose, onLoadError }) => {
                             </div>
                             <div className="iframe-wrapper">
                                 <iframe
-                                    srcDoc={html}
+                                    srcDoc={fittedHtml || html}
                                     title="ATS Resume Preview"
                                     className="resume-preview-iframe"
                                 />

@@ -2,6 +2,7 @@ import { useContext } from "react";
 import { useParams } from "react-router";
 import { getAllInterviewReports, generateInterviewreport, getInterviewReportById, getResumeHtmlApi, addMoreQuestionsApi, extendRoadmapApi, deleteInterviewReportApi } from "../services/interview.api";
 import { InterviewContext } from "../interview.context";
+import { fitResumeToA4 } from "../utils/fitResumeToA4";
 
 export const useInterview = () => {
     const context = useContext(InterviewContext)
@@ -84,11 +85,12 @@ export const useInterview = () => {
         return response.interviewReport
     }
 
-    const printResumeHtml = (html) => {
+    const printResumeHtml = async (html) => {
+        const fittedHtml = await fitResumeToA4(html)
         const printStyle = '<style>@page { size: A4; margin: 0; }</style>'
-        const printableHtml = html.includes('</head>')
-            ? html.replace('</head>', `${printStyle}</head>`)
-            : `${printStyle}${html}`
+        const printableHtml = fittedHtml.includes('</head>')
+            ? fittedHtml.replace('</head>', `${printStyle}</head>`)
+            : `${printStyle}${fittedHtml}`
 
         const existingFrame = document.getElementById('resume-print-iframe')
         if (existingFrame) existingFrame.remove()
@@ -122,7 +124,7 @@ export const useInterview = () => {
         if (!html) {
             throw new Error("Resume HTML not found")
         }
-        printResumeHtml(html)
+        await printResumeHtml(html)
     }
 
     const getResumePdf = async (interviewReportId) => {

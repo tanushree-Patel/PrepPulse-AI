@@ -202,14 +202,10 @@ Requirements:
 
 - The value of "html" must be a complete HTML document that can be directly converted to PDF using Puppeteer.
 - The HTML document MUST be cleanly formatted and indented with newlines between tags (<html>, <head>, <body>, <section>, <ul>, <li>, etc.) rather than a minified single line, so that it is easily readable and editable.
-- The final PDF MUST fit on EXACTLY ONE A4 page.
-- Never generate content that would overflow onto a second page.
-- Dynamic Content Density:
-  - Lay out the resume first using the candidate's own bullets, projects and wording at their natural length. Every fact must come from the candidate's resume or self description - never invent bullets, skills or achievements.
-  - If that content already fills 85% or more of the single A4 page, do not expand anything: only adjust spacing slightly if it overflows, and step the font size down to 11px and then 10.5px, never below.
-  - Only if the content ends above 85% of the page height, expand each bullet's wording to 18-25 words using the stack, the outcome and the mechanism the resume already implies, then increase h2 margin to 18px, li margin to 4px and line-height to 1.5 progressively until the page is 88-92% full.
-  - The page must always fit exactly one A4 sheet and must never overflow. The last section must not end before three-quarters of the page.
-  - Never pad with empty space, never add filler sections such as objectives, hobbies or references, and never drop an entire section - if something must go, remove the least relevant bullet inside a section.
+- Use only facts from the candidate's resume/self description. Never invent content.
+- Keep every section and every existing bullet. Rephrase bullets to be concise and impact-focused (15-25 words).
+- Output the mandatory CSS exactly as given. Do not add your own spacing, font-size or page-fit logic; the frontend automatically scales the layout to fill one A4 page.
+- Add a data-priority attribute to every <section>: 1 = most relevant to the target job description, increasing for less relevant sections (e.g. <section data-priority="3">). The frontend uses this to decide what to trim if a resume is too long.
 - Prioritize the most relevant skills, experience, education, and projects for the target job description.
 - Limit professional summary to 2-3 sentences.
 - Include at most:
@@ -227,7 +223,6 @@ Requirements:
 - Use readable fonts and compact spacing.
 - The resume must look natural and human-written, not AI-generated.
 - Optimize the resume for ATS parsing by using semantic HTML and clear section headings.
-- The HTML should use CSS that is compact enough to ensure the resume remains on one A4 page.
 
 - The generated HTML MUST include the following CSS inside the <head> section:
 
@@ -301,11 +296,6 @@ a:hover {
     text-decoration: underline;
 }
 </style>
-
-- The resume MUST fit on exactly ONE A4 page. If the content would overflow one page, step down the base font size to 11px and then 10.5px, never below.
-- Do not target a fixed word count. Fill 90-95% of the single A4 page and stay on exactly one page. For most candidates this lands between 550 and 750 words, but the page fill decides, not the word count.
-- If all information cannot fit, remove the least relevant bullet points inside a section instead of dropping whole sections or reducing the font size below 10.5px.
-- The finished content must extend to at least 90% of the A4 page height. If it does not, increase section margin-bottom and li margin by 2px and check the layout again, repeating until 90-95% is filled. Never return a page that is more than 15% empty at the bottom.
 
 - Return ONLY the JSON object. Do not include markdown or any additional text.
 
