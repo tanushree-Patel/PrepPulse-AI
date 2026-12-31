@@ -30,6 +30,7 @@ The tailored resume HTML is stored on the report document in MongoDB instead of 
 - **Cache and rate limiting:** Redis (Upstash in production)
 - **AI:** Google Gemini (`gemini-2.5-flash`)
 - **PDF:** Puppeteer, rendering the same HTML shown in the preview
+- **Deploy:** Vercel serves the React SPA and proxies `/api/*` to the backend; the backend runs as a Docker web service on Render; data in MongoDB Atlas; cache in Upstash Redis.
 
 ## Repo layout
 
@@ -37,6 +38,8 @@ The tailored resume HTML is stored on the report document in MongoDB instead of 
 - `frontend/` React app: pages, components, API client
 
 ## Run locally
+
+You can also run Redis and the backend together with Docker Compose: `docker-compose up`. It starts Redis and the backend with `REDIS_URI=redis://redis:6379`.
 
 **Backend**
 
@@ -62,6 +65,8 @@ GOOGLE_REFRESH_TOKEN=your_refresh_token
 
 GOOGLE_CALLBACK_URL=http://localhost:3000/api/auth/google/callback
 FRONTEND_URL=http://localhost:5173
+# Leave unset locally; set in production so auth cookies use secure and sameSite=none
+NODE_ENV=production
 ```
 
 ```bash
@@ -89,8 +94,8 @@ Open http://localhost:5173.
 
 ## Deployment
 
-- Frontend on Vercel, with `VITE_API_URL` pointing at the backend.
-- Backend on Render, as a free web service. The build installs Puppeteer's Chrome so PDF generation works.
+- Production goes through the Vercel rewrite in `frontend/vercel.json`: `/api/*` is proxied to `https://preppulse-api-us-2.onrender.com/api/*`, and everything else falls back to `index.html`. `VITE_API_URL` is only used locally.
+- The backend runs on Render as a Docker web service (`backend/Dockerfile`, `node:22-bookworm-slim`). The image does not install Chrome. PDF downloads come from the browser's print dialog, not from the server.
 - MongoDB Atlas for the database, Upstash for Redis.
 - Auto deploy on push has not been reliable on this repo, so deploys go through Manual Deploy, Deploy latest commit.
 
@@ -99,21 +104,25 @@ Open http://localhost:5173.
 **Auth** (`/api/auth`)
 
 - `POST /register`, `POST /login`, `POST /verify-email`, `POST /resend-otp`
-- `GET /logout`, `GET /get-me`, `GET /google`
+- `GET /logout`, `GET /logout-all`, `GET /get-me`, `GET /refresh-token`
+- `GET /google`, `GET /google/callback`
 
 **Interview** (`/api/interview`)
 
 - `POST /` creates a report (resume upload or self description, plus job description)
 - `GET /` lists past reports
 - `GET /report/:interviewId` returns one report
+- `DELETE /report/:interviewReportId` deletes a report
 - `GET /resume/html/:interviewReportId` returns the tailored resume HTML
 - `PUT /resume/html/:interviewReportId` saves your edits
 - `POST /resume/pdf/:interviewReportId` compiles the PDF
-- `POST /add-questions` and `POST /extend-roadmap` add more content
+- `POST /report/:interviewId/add-questions` and `POST /report/:interviewId/extend-roadmap` add more content
 
 ## Known limits
 
-- The Render free instance sleeps when idle, so the first request after a pause takes about 50 seconds.
+- The Render free instance sleeps when idle, so the first request after idle is slow on the free tier.
+- The Render instance has 512 MB of RAM. A heavy report can push it over and the service restarts.
+- The access cookie expires after 15 minutes and the frontend does not renew it, so a long session ends with "Token not provided" until you sign in again.
 - OTP emails often land in spam.
 - The Google OAuth app is still in Testing mode, so Google sign-in works only for added test users, and the Gmail refresh token expires every 7 days.
 - Generate 5 More can fail with a Gemini 503 when the model is busy. There is no retry yet.
