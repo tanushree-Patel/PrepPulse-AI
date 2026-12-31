@@ -1,15 +1,16 @@
 import { useState } from 'react'
 import '../auth.form.scss'
-import { useNavigate, Link } from 'react-router'
+import { useNavigate, useLocation, Link } from 'react-router'
 import { useAuth } from '../hooks/useAuth'
 
 const Login = () => {
   const {loading,handleLogin}=useAuth()
   const navigate=useNavigate()
+  const location=useLocation()
 
   const [email, setemail] = useState("")
   const [password, setpassword] = useState("")
-  const [error, setError] = useState(null)
+  const [error, setError] = useState(() => location.state?.sessionExpired || null)
 
   const handleSubmit = async (e) => {
     e.preventDefault()
