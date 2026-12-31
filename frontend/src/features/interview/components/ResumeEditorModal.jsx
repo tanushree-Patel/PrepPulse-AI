@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
-import { getResumeHtmlApi, saveResumeHtmlApi, compileCustomPdfApi } from '../services/interview.api';
+import { getResumeHtmlApi, saveResumeHtmlApi } from '../services/interview.api';
+import { printResumeHtml } from '../hooks/useInterview';
 import { fitResumeToA4 } from '../utils/fitResumeToA4';
 
 // Auto-formats and indents minified HTML for clean readability in the editor
@@ -147,18 +148,10 @@ export const ResumeEditorModal = ({ interviewId, onClose, onLoadError }) => {
     const handleDownloadPdf = async () => {
         try {
             setCompiling(true);
-            const blob = await compileCustomPdfApi(html);
-            const url = window.URL.createObjectURL(new Blob([blob], { type: 'application/pdf' }));
-            const link = document.createElement('a');
-            link.href = url;
-            link.setAttribute('download', `tailored_resume_${interviewId}.pdf`);
-            document.body.appendChild(link);
-            link.click();
-            link.remove();
-            window.URL.revokeObjectURL(url);
+            await printResumeHtml(html);
         } catch (err) {
-            console.error("Compilation failed:", err);
-            alert("Failed to compile PDF. Please check your HTML syntax.");
+            console.error("Print failed:", err);
+            alert("Failed to open the print dialog.");
         } finally {
             setCompiling(false);
         }

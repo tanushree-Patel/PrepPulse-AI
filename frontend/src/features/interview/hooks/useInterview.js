@@ -4,6 +4,32 @@ import { getAllInterviewReports, generateInterviewreport, getInterviewReportById
 import { InterviewContext } from "../interview.context";
 import { fitResumeToA4 } from "../utils/fitResumeToA4";
 
+export const printResumeHtml = async (html) => {
+    const printableHtml = await fitResumeToA4(html)
+
+    const existingFrame = document.getElementById('resume-print-iframe')
+    if (existingFrame) existingFrame.remove()
+
+    const iframe = document.createElement('iframe')
+    iframe.id = 'resume-print-iframe'
+    iframe.style.position = 'fixed'
+    iframe.style.right = '0'
+    iframe.style.bottom = '0'
+    iframe.style.width = '0'
+    iframe.style.height = '0'
+    iframe.style.border = '0'
+    iframe.style.visibility = 'hidden'
+    document.body.appendChild(iframe)
+
+    const doc = iframe.contentWindow.document
+    doc.open()
+    doc.write(printableHtml)
+    doc.close()
+
+    iframe.contentWindow.focus()
+    iframe.contentWindow.print()
+}
+
 export const useInterview = () => {
     const context = useContext(InterviewContext)
     const { interviewId } = useParams()
@@ -83,32 +109,6 @@ export const useInterview = () => {
             setloading(false)
         }
         return response.interviewReport
-    }
-
-    const printResumeHtml = async (html) => {
-        const printableHtml = await fitResumeToA4(html)
-
-        const existingFrame = document.getElementById('resume-print-iframe')
-        if (existingFrame) existingFrame.remove()
-
-        const iframe = document.createElement('iframe')
-        iframe.id = 'resume-print-iframe'
-        iframe.style.position = 'fixed'
-        iframe.style.right = '0'
-        iframe.style.bottom = '0'
-        iframe.style.width = '0'
-        iframe.style.height = '0'
-        iframe.style.border = '0'
-        iframe.style.visibility = 'hidden'
-        document.body.appendChild(iframe)
-
-        const doc = iframe.contentWindow.document
-        doc.open()
-        doc.write(printableHtml)
-        doc.close()
-
-        iframe.contentWindow.focus()
-        iframe.contentWindow.print()
     }
 
     const fetchAndPrintResumePdf = async (interviewReportId) => {
